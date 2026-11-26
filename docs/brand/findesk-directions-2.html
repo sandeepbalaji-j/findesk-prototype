@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinDesk monogram options</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Hanken+Grotesk:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#172b42; --body:#4e637a; --faint:#7d8fa3; --line:#e3eaf2; --sunken:#f1f5fa; --page:#fbfcfe; --white:#fff; --night:#0f1e30; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:400 15px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding:56px 24px 96px; }
+  h1 { margin:0; font-size:36px; line-height:1.1; font-weight:600; letter-spacing:-0.02em; }
+  h2 { margin:0 0 4px; font-size:22px; font-weight:600; letter-spacing:-0.01em; }
+  p { margin:0 0 12px; color:var(--body); max-width:70ch; }
+  .lede { font-size:17px; margin-top:12px; }
+  section { margin-top:56px; padding-top:28px; border-top:1px solid var(--line); }
+  .tag { font-size:13px; color:var(--faint); font-weight:500; }
+  .row { display:grid; grid-template-columns:1fr 1fr 1.3fr; gap:16px; margin-top:20px; }
+  .stage { display:flex; align-items:center; justify-content:center; min-height:220px; border-radius:8px; }
+  .light { background:var(--white); border:1px solid var(--line); color:var(--ink); }
+  .dark { background:var(--night); color:#eef3f9; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-top:16px; }
+  .cell { border:1px solid var(--line); border-radius:8px; background:var(--white); padding:20px; min-height:124px; display:flex; flex-direction:column; justify-content:space-between; gap:16px; }
+  .lab { font-size:12px; color:var(--faint); }
+  .line { display:flex; align-items:center; gap:16px; }
+  .side { background:var(--sunken); border-radius:6px; padding:14px; display:flex; align-items:center; gap:9px; width:216px; }
+  .tile { display:grid; place-items:center; border-radius:6px; background:var(--ink); color:#fff; flex:none; }
+  .lock { display:inline-flex; align-items:baseline; gap:14px; }
+  .rule { width:1px; align-self:stretch; background:currentColor; opacity:.25; }
+
+  /* marks are plain letters; m sets size via font-size */
+  .m { line-height:1; display:inline-block; white-space:nowrap; }
+  .m1 { font-family:"Schibsted Grotesk"; font-weight:800; letter-spacing:-0.06em; }
+  .w1 { font-family:"Schibsted Grotesk"; font-weight:700; letter-spacing:-0.03em; }
+  .m2 { font-family:"Fraunces"; font-weight:600; letter-spacing:-0.04em; font-variation-settings:"SOFT" 0, "WONK" 0; }
+  .w2 { font-family:"Fraunces"; font-weight:500; letter-spacing:-0.02em; }
+  .m3 { font-family:"Hanken Grotesk"; font-weight:800; letter-spacing:-0.05em; }
+  .m3 i { font-style:normal; font-weight:300; }
+  .w3 { font-family:"Hanken Grotesk"; font-weight:800; letter-spacing:-0.03em; }
+  .w3 i { font-style:normal; font-weight:300; }
+  .m4 { font-family:"Schibsted Grotesk"; font-weight:500; letter-spacing:0.02em; display:inline-grid; place-items:center; border:0.07em solid currentColor; border-radius:50%; width:2.3em; height:2.3em; }
+  .w4 { font-family:"Schibsted Grotesk"; font-weight:500; letter-spacing:-0.02em; }
+  @media (max-width:820px){ .row,.row2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <h1>FinDesk monogram options</h1>
+  <p class="lede">Plain letters only. No drawn shapes, no tricks. Each option is F and D set in one good typeface, with the spacing and weight doing the work. Ink on paper, paper on ink.</p>
+
+  <section>
+    <span class="tag">Option 1</span>
+    <h2>Tight grotesk</h2>
+    <p>Heavy, tightly set FD. Confident and modern, closest to the product's own UI type. Strongest at small sizes.</p>
+    <div class="row">
+      <div class="stage light"><span class="m m1" style="font-size:112px">FD</span></div>
+      <div class="stage dark"><span class="m m1" style="font-size:112px">FD</span></div>
+      <div class="stage light"><span class="lock"><span class="m m1" style="font-size:40px">FD</span><span class="rule"></span><span class="w1" style="font-size:32px;line-height:1">FinDesk</span></span></div>
+    </div>
+    <div class="row2">
+      <div class="cell"><div class="side"><span class="m m1" style="font-size:24px">FD</span><span class="w1" style="font-size:17px;line-height:1">FinDesk</span></div><span class="lab">Sidebar, real size</span></div>
+      <div class="cell"><div class="line"><span class="tile" style="width:16px;height:16px;border-radius:4px"><span class="m m1" style="font-size:9px">FD</span></span><span class="tile" style="width:28px;height:28px"><span class="m m1" style="font-size:15px">FD</span></span><span class="tile" style="width:56px;height:56px;border-radius:12px"><span class="m m1" style="font-size:30px">FD</span></span></div><span class="lab">Favicon 16px, Dex 28px, app icon</span></div>
+      <div class="cell"><div class="line"><span class="m m1" style="font-size:14px">FD</span><span class="m m1" style="font-size:20px">FD</span><span class="m m1" style="font-size:32px">FD</span></div><span class="lab">Bare, small sizes</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Option 2</span>
+    <h2>Serif</h2>
+    <p>FD in a sturdy serif. Reads as a firm's letterhead: established, trustworthy, a clear step away from the usual SaaS sans. The wordmark follows in the same face.</p>
+    <div class="row">
+      <div class="stage light"><span class="m m2" style="font-size:112px">FD</span></div>
+      <div class="stage dark"><span class="m m2" style="font-size:112px">FD</span></div>
+      <div class="stage light"><span class="lock"><span class="m m2" style="font-size:40px">FD</span><span class="rule"></span><span class="w2" style="font-size:32px;line-height:1">FinDesk</span></span></div>
+    </div>
+    <div class="row2">
+      <div class="cell"><div class="side"><span class="m m2" style="font-size:24px">FD</span><span class="w2" style="font-size:18px;line-height:1">FinDesk</span></div><span class="lab">Sidebar, real size</span></div>
+      <div class="cell"><div class="line"><span class="tile" style="width:16px;height:16px;border-radius:4px"><span class="m m2" style="font-size:9px">FD</span></span><span class="tile" style="width:28px;height:28px"><span class="m m2" style="font-size:15px">FD</span></span><span class="tile" style="width:56px;height:56px;border-radius:12px"><span class="m m2" style="font-size:30px">FD</span></span></div><span class="lab">Favicon 16px, Dex 28px, app icon</span></div>
+      <div class="cell"><div class="line"><span class="m m2" style="font-size:14px">FD</span><span class="m m2" style="font-size:20px">FD</span><span class="m m2" style="font-size:32px">FD</span></div><span class="lab">Bare, small sizes</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Option 3</span>
+    <h2>Bold and light</h2>
+    <p>One typeface, two weights: a heavy F beside a light D. The wordmark does the same, Fin heavy and Desk light, so the monogram and the name are visibly one thing.</p>
+    <div class="row">
+      <div class="stage light"><span class="m m3" style="font-size:112px">F<i>D</i></span></div>
+      <div class="stage dark"><span class="m m3" style="font-size:112px">F<i>D</i></span></div>
+      <div class="stage light"><span class="lock"><span class="m m3" style="font-size:40px">F<i>D</i></span><span class="rule"></span><span class="w3" style="font-size:32px;line-height:1">Fin<i>Desk</i></span></span></div>
+    </div>
+    <div class="row2">
+      <div class="cell"><div class="side"><span class="m m3" style="font-size:24px">F<i>D</i></span><span class="w3" style="font-size:18px;line-height:1">Fin<i>Desk</i></span></div><span class="lab">Sidebar, real size</span></div>
+      <div class="cell"><div class="line"><span class="tile" style="width:16px;height:16px;border-radius:4px"><span class="m m3" style="font-size:9px">F<i>D</i></span></span><span class="tile" style="width:28px;height:28px"><span class="m m3" style="font-size:15px">F<i>D</i></span></span><span class="tile" style="width:56px;height:56px;border-radius:12px"><span class="m m3" style="font-size:30px">F<i>D</i></span></span></div><span class="lab">Favicon 16px, Dex 28px, app icon</span></div>
+      <div class="cell"><div class="line"><span class="m m3" style="font-size:14px">F<i>D</i></span><span class="m m3" style="font-size:20px">F<i>D</i></span><span class="m m3" style="font-size:32px">F<i>D</i></span></div><span class="lab">Bare, small sizes</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="tag">Option 4</span>
+    <h2>Roundel</h2>
+    <p>Medium-weight FD inside a thin ring, like a stamp or a seal on a signed-off document. The ring gives the mark a fixed shape everywhere, so no tile is needed.</p>
+    <div class="row">
+      <div class="stage light"><span class="m m4" style="font-size:56px">FD</span></div>
+      <div class="stage dark"><span class="m m4" style="font-size:56px">FD</span></div>
+      <div class="stage light"><span class="lock" style="align-items:center"><span class="m m4" style="font-size:20px">FD</span><span class="w4" style="font-size:32px;line-height:1">FinDesk</span></span></div>
+    </div>
+    <div class="row2">
+      <div class="cell"><div class="side"><span class="m m4" style="font-size:12px">FD</span><span class="w4" style="font-size:17px;line-height:1">FinDesk</span></div><span class="lab">Sidebar, real size</span></div>
+      <div class="cell"><div class="line"><span class="m m4" style="font-size:7px">FD</span><span class="m m4" style="font-size:12px">FD</span><span class="m m4" style="font-size:24px">FD</span></div><span class="lab">Favicon 16px, Dex 28px, app icon</span></div>
+      <div class="cell"><div class="line"><span class="tile m m4" style="font-size:12px;border-color:transparent">FD</span><span class="lab" style="max-width:20ch">Filled version for dark or busy grounds</span></div><span class="lab">Solid variant</span></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

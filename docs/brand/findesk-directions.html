@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinDesk Directions</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#172b42; --body:#4e637a; --faint:#7d8fa3; --line:#e3eaf2; --page:#fbfcfe; --white:#fff; --night:#0f1e30; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:400 15px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:56px 24px 96px; }
+  h1 { margin:0; font-size:32px; line-height:1.15; font-weight:600; letter-spacing:-0.02em; }
+  .lede { margin:8px 0 0; color:var(--body); max-width:70ch; }
+  section { margin-top:56px; padding-top:24px; border-top:1px solid var(--line); }
+  .tag { font-size:13px; font-weight:600; color:var(--faint); }
+  h2 { margin:4px 0 8px; font-size:22px; font-weight:600; letter-spacing:-0.01em; }
+  p { margin:0 0 12px; color:var(--body); max-width:72ch; }
+  .row { display:grid; grid-template-columns: 1.2fr 1fr 1fr; gap:16px; margin-top:16px; }
+  .stage { display:flex; align-items:center; justify-content:center; gap:28px; min-height:180px; border-radius:8px; }
+  .light { background:var(--white); border:1px solid var(--line); color:var(--ink); }
+  .dark { background:var(--night); color:#eef3f9; }
+  .big svg { width:96px; height:96px; }
+  .lock { display:inline-flex; align-items:center; gap:10px; }
+  .lock svg { width:32px; height:32px; }
+  .word { font-size:26px; font-weight:600; letter-spacing:-0.02em; }
+  .sizes { display:flex; align-items:end; gap:18px; }
+  .sizes svg:nth-child(1){width:16px;height:16px} .sizes svg:nth-child(2){width:20px;height:20px}
+  .sizes svg:nth-child(3){width:32px;height:32px} .sizes svg:nth-child(4){width:48px;height:48px}
+  .cap { margin-top:8px; font-size:13px; color:var(--faint); }
+  .pair { display:flex; gap:12px; align-items:center; }
+  .chip { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 12px 0 8px; border:1px solid var(--line); border-radius:6px; background:#fff; font-size:14px; font-weight:500; }
+  .chip svg { width:18px; height:18px; }
+  .pick { margin-top:16px; padding:12px 16px; border-left:0; background:#fff; border:1px solid var(--line); border-radius:8px; font-size:14px; color:var(--ink); }
+  @media (max-width:820px){ .row{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<main>
+  <h1>FinDesk &amp; Dex — three directions</h1>
+  <p class="lede">Monochrome, drawn from how accountants actually draw. Each mark is shown at hero size, as a lockup, at 16–48px, and with Dex beside the product so the pair can be judged together.</p>
+
+  <!-- shared symbols -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- A: T-account. Top rule overhangs left (Dr side), stem, one entry on the Cr side = an F. -->
+      <symbol id="a-fd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M3 5.5h18M10 5.5V20M10 12h6.5"/></g></symbol>
+      <!-- A: Dex = the other half: the same T with the entry on the Dr side. -->
+      <symbol id="a-dx" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M3 5.5h18M14 5.5V20M7.5 12H14"/></g></symbol>
+      <!-- B: Ledger page. Frame, margin rule, two ruled lines: the F is the ruling. -->
+      <symbol id="b-fd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9 3.5v17M9 9h11.5M9 14h6"/></g></symbol>
+      <!-- B: Dex = the hand on the page: one ruled line being written, the nib dot at its end. -->
+      <symbol id="b-dx" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M9 3.5v17M9 12h4.5"/></g><circle cx="16.75" cy="12" r="1.9" fill="currentColor"/></symbol>
+      <!-- C: Tickmark. The F's middle arm is the auditor's tick. -->
+      <symbol id="c-fd" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4.5h11M7 12.5l3 3 7.5-7"/></g></symbol>
+      <!-- C: Dex = the tick before it is signed: open, waiting for you. -->
+      <symbol id="c-dx" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4 9-9" stroke-dasharray="2.2 3.2"/></g></symbol>
+    </defs>
+  </svg>
+
+  <section>
+    <div class="tag">Direction A · recommended</div>
+    <h2>The T-account</h2>
+    <p>Every accountant learns the trade by drawing a T: debits on the left, credits on the right. Draw a desk from the side and you get the same T. FinDesk's mark is that T with one entry posted, which is also an F. Dex's mark is the same T with the matching entry on the other side. Put side by side, the two marks balance: the product holds the books, Dex writes the other half of every entry, Dr = Cr.</p>
+    <div class="row">
+      <div class="stage light big"><svg><use href="#a-fd"/></svg><svg><use href="#a-dx"/></svg></div>
+      <div class="stage light"><span class="lock"><svg><use href="#a-fd"/></svg><span class="word">FinDesk</span></span></div>
+      <div class="stage dark"><span class="lock"><svg><use href="#a-fd"/></svg><span class="word">FinDesk</span></span></div>
+    </div>
+    <div class="row">
+      <div class="stage light"><div class="sizes"><svg><use href="#a-fd"/></svg><svg><use href="#a-fd"/></svg><svg><use href="#a-fd"/></svg><svg><use href="#a-fd"/></svg></div></div>
+      <div class="stage light"><div class="pair"><span class="chip"><svg><use href="#a-dx"/></svg>Dex</span><span class="chip"><svg><use href="#a-dx"/></svg>Ask Dex</span></div></div>
+      <div class="stage dark big"><svg><use href="#a-fd"/></svg><svg><use href="#a-dx"/></svg></div>
+    </div>
+    <p class="cap">Square ends, no tile, no colour: it is a ruled line, not an icon. Strong at 16px. Risk: Dex alone reads as a mirrored F until people learn it; the name always sits beside it.</p>
+  </section>
+
+  <section>
+    <div class="tag">Direction B</div>
+    <h2>The ledger page</h2>
+    <p>A ruled ledger page: the margin rule and two ruled lines are the F, so the letter is the paper itself rather than something printed on it. Dex is the same page with one line being written and the nib at its end: the colleague mid-entry.</p>
+    <div class="row">
+      <div class="stage light big"><svg><use href="#b-fd"/></svg><svg><use href="#b-dx"/></svg></div>
+      <div class="stage light"><span class="lock"><svg><use href="#b-fd"/></svg><span class="word">FinDesk</span></span></div>
+      <div class="stage dark"><span class="lock"><svg><use href="#b-fd"/></svg><span class="word">FinDesk</span></span></div>
+    </div>
+    <div class="row">
+      <div class="stage light"><div class="sizes"><svg><use href="#b-fd"/></svg><svg><use href="#b-fd"/></svg><svg><use href="#b-fd"/></svg><svg><use href="#b-fd"/></svg></div></div>
+      <div class="stage light"><div class="pair"><span class="chip"><svg><use href="#b-dx"/></svg>Dex</span><span class="chip"><svg><use href="#b-dx"/></svg>Ask Dex</span></div></div>
+      <div class="stage dark big"><svg><use href="#b-fd"/></svg><svg><use href="#b-dx"/></svg></div>
+    </div>
+    <p class="cap">The most literal of the three, and the easiest to explain. Risk: a framed square is close to a generic "document" icon at small sizes.</p>
+  </section>
+
+  <section>
+    <div class="tag">Direction C</div>
+    <h2>The tickmark</h2>
+    <p>Auditors tick an entry once they have checked it against its source. FinDesk's F carries that tick as its middle arm: the books, checked. Dex is the same tick drawn dashed: prepared, not yet signed. When you approve, it is the F that carries the solid tick, never Dex.</p>
+    <div class="row">
+      <div class="stage light big"><svg><use href="#c-fd"/></svg><svg><use href="#c-dx"/></svg></div>
+      <div class="stage light"><span class="lock"><svg><use href="#c-fd"/></svg><span class="word">FinDesk</span></span></div>
+      <div class="stage dark"><span class="lock"><svg><use href="#c-fd"/></svg><span class="word">FinDesk</span></span></div>
+    </div>
+    <div class="row">
+      <div class="stage light"><div class="sizes"><svg><use href="#c-fd"/></svg><svg><use href="#c-fd"/></svg><svg><use href="#c-fd"/></svg><svg><use href="#c-fd"/></svg></div></div>
+      <div class="stage light"><div class="pair"><span class="chip"><svg><use href="#c-dx"/></svg>Dex</span><span class="chip"><svg><use href="#c-dx"/></svg>Ask Dex</span></div></div>
+      <div class="stage dark big"><svg><use href="#c-fd"/></svg><svg><use href="#c-dx"/></svg></div>
+    </div>
+    <p class="cap">Says the product promise most directly. Risk: ticks are everywhere in software, and the dashed Dex mark breaks up below 20px.</p>
+  </section>
+</main>
+</body>
+</html>

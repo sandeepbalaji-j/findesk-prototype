@@ -1,0 +1,686 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The accountant shouldn't have to sort the mail — FinDesk Inbox case study</title>
+<meta name="description" content="Case study: designing one inbox for every purchase bill, sales invoice and journal in FinDesk. Problems, solutions, outcomes and outputs, with product data.">
+<style>
+@font-face { font-family: "Plex Sans"; src: url("fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Plex Sans"; src: url("fonts/ibm-plex-sans-latin-wght-italic.woff2") format("woff2"); font-weight: 100 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Plex Mono"; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+
+:root {
+  --page: #ffffff;
+  --ground: #f7f9fc;
+  --ink: #172b42;
+  --ink-2: #29425b;
+  --body: #43586f;
+  --faint: #5d7187;
+  --line: #e3eaf2;
+  --line-2: #cbd7e3;
+  --brand: #173b63;
+  --mark: #315f89;
+  --mark-soft: #c9d8e7;
+  --tint: #eaf1f8;
+  --warn: #c97400;
+  --warn-bg: #fef2e0;
+  --ok: #0f7a38;
+  --danger: #b91c1c;
+  --sans: "Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text: 680px;
+  --wide: 1080px;
+  --r-s: 4px;
+  --r-m: 6px;
+  --r-l: 8px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--body); font-family: var(--sans); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--brand); text-underline-offset: 3px; }
+h1, h2, h3, h4 { color: var(--ink); margin: 0; font-weight: 600; }
+p { margin: 0 0 20px; }
+strong { color: var(--ink); font-weight: 600; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* progress */
+.progress { position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 30; background: transparent; }
+.progress i { display: block; height: 100%; width: 0; background: var(--brand); }
+
+/* rail */
+.rail { position: fixed; left: 32px; top: 50%; transform: translateY(-50%); width: 168px; z-index: 10; display: none; }
+.rail a { display: block; padding: 6px 0 6px 14px; border-left: 1px solid var(--line); color: var(--faint); font-size: 13px; line-height: 1.35; text-decoration: none; }
+.rail a.act { margin-top: 12px; color: var(--ink-2); font-weight: 600; }
+.rail a.act:first-child { margin-top: 0; }
+.rail a:hover { color: var(--ink); }
+.rail a.on { border-left-color: var(--brand); color: var(--ink); }
+@media (min-width: 1500px) { .rail { display: block; } }
+
+/* layout */
+.col { width: min(100% - 40px, var(--text)); margin-inline: auto; }
+.wide { width: min(100% - 40px, var(--wide)); margin-inline: auto; }
+section { padding: 0; }
+.block { margin-top: 72px; }
+.block h3 { font-size: 26px; line-height: 1.25; letter-spacing: -0.012em; margin-bottom: 16px; }
+.block h4 { font-size: 17px; margin: 28px 0 8px; }
+
+/* hero */
+.hero { padding: 96px 0 0; }
+.hero .label { font-family: var(--mono); font-size: 13px; color: var(--faint); margin-bottom: 28px; }
+.hero h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.04; letter-spacing: -0.028em; max-width: 15ch; }
+.hero .dek { font-size: 21px; line-height: 1.5; color: var(--ink-2); max-width: 56ch; margin: 28px 0 0; }
+.meta { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line-2); margin-top: 56px; }
+.meta div { padding: 16px 20px 16px 0; }
+.meta dt { font-size: 13px; color: var(--faint); }
+.meta dd { margin: 4px 0 0; color: var(--ink); font-size: 15px; line-height: 1.45; }
+@media (max-width: 760px) { .meta { grid-template-columns: 1fr 1fr; } }
+
+/* figures */
+figure { margin: 40px auto; }
+.frame { border: 1px solid var(--line-2); border-radius: var(--r-l); overflow: hidden; background: var(--ground); box-shadow: 0 1px 2px rgba(23, 43, 66, .05), 0 12px 32px -16px rgba(23, 43, 66, .18); position: relative; }
+.frame.plain { box-shadow: none; }
+.frame img { width: 100%; cursor: zoom-in; }
+figcaption { font-size: 14px; line-height: 1.5; color: var(--faint); margin-top: 12px; max-width: 76ch; }
+figcaption b { color: var(--ink-2); font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.pair figure { margin: 0; }
+@media (max-width: 820px) { .pair { grid-template-columns: 1fr; } }
+
+/* callout pins on screens */
+.pin { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 12px/24px var(--sans); text-align: center; box-shadow: 0 0 0 3px rgba(255, 255, 255, .9); pointer-events: none; }
+.legend { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; font-size: 14px; line-height: 1.5; color: var(--body); }
+.legend li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; }
+.legend i { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 11px/22px var(--sans); text-align: center; font-style: normal; margin-top: 1px; }
+@media (max-width: 760px) { .legend { grid-template-columns: 1fr; } .pin { display: none; } }
+
+/* act openers */
+.act-open { margin-top: 136px; padding-top: 40px; border-top: 1px solid var(--ink); }
+.act-open .tag { font-family: var(--mono); font-size: 13px; color: var(--faint); display: flex; justify-content: space-between; gap: 16px; }
+.act-open h2 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -0.024em; margin: 20px 0 20px; max-width: 18ch; }
+.act-open p { font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 58ch; margin: 0; }
+
+/* figure band */
+.band { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin: 56px auto 0; }
+.band div { padding: 24px 24px 24px 0; }
+.band div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+.band b { display: block; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.band div:first-child b { font-size: 56px; }
+.band span { display: block; font-size: 14px; line-height: 1.45; color: var(--faint); margin-top: 8px; max-width: 30ch; }
+@media (max-width: 820px) { .band { grid-template-columns: 1fr 1fr; } .band div { padding: 20px 16px 20px 0; } .band div + div { border-left: 0; padding-left: 0; } .band div:nth-child(n+3) { border-top: 1px solid var(--line); } .band div:first-child b { font-size: 40px; } }
+
+/* charts */
+.chart { margin: 36px auto; border: 1px solid var(--line); border-radius: var(--r-l); padding: 24px 24px 20px; background: var(--page); }
+.chart h5 { margin: 0 0 4px; font-size: 15px; font-weight: 600; color: var(--ink); }
+.chart .sub { font-size: 13px; color: var(--faint); margin: 0 0 20px; }
+.chart .src { font-size: 12.5px; color: var(--faint); margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.hb { display: grid; grid-template-columns: 180px 1fr 92px; gap: 12px; align-items: center; font-size: 14px; padding: 5px 0; }
+.hb .t { color: var(--ink-2); }
+.hb .bar { height: 14px; background: var(--ground); border-radius: 2px; overflow: hidden; }
+.hb .bar i { display: block; height: 100%; background: var(--mark); border-radius: 2px; }
+.hb .bar i.soft { background: var(--mark-soft); }
+.hb .v { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.hb .v small { color: var(--faint); font-size: 12.5px; margin-left: 4px; }
+@media (max-width: 560px) { .hb { grid-template-columns: 112px 1fr 70px; font-size: 13px; } }
+
+.cols { display: flex; align-items: flex-end; gap: 4px; height: 150px; }
+.cols .c { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; position: relative; }
+.cols .c i { display: block; background: var(--mark-soft); border-radius: 2px 2px 0 0; min-height: 1px; }
+.cols .c.hi i { background: var(--mark); }
+.axis { display: flex; gap: 4px; margin-top: 6px; font: 11px/1 var(--mono); color: var(--faint); }
+.axis span { flex: 1; text-align: center; }
+
+.stack { display: flex; height: 28px; border-radius: 3px; overflow: hidden; margin: 6px 0 12px; }
+.stack i { display: block; height: 100%; }
+.stack .a { background: var(--mark); }
+.stack .b { background: var(--warn); }
+.stack .c { background: var(--mark-soft); }
+.key { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 14px; color: var(--ink-2); }
+.key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 8px; background: var(--mark); vertical-align: 0; }
+.key .kb::before { background: var(--warn); }
+.key .kc::before { background: var(--mark-soft); }
+.key b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.mcols { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; align-items: end; height: 170px; }
+.mcols div { display: flex; flex-direction: column; justify-content: flex-end; height: 100%; text-align: center; }
+.mcols i { display: block; background: var(--warn); border-radius: 2px 2px 0 0; opacity: .85; }
+.mcols em { font: 500 13px/1 var(--sans); font-style: normal; color: var(--ink); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.mlab { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 8px; font: 12px/1.3 var(--mono); color: var(--faint); text-align: center; }
+
+/* evidence list */
+.tickets { margin: 28px 0; border-top: 1px solid var(--line-2); }
+.tickets li { list-style: none; display: grid; grid-template-columns: 104px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.5; }
+.tickets time { font: 13px/1.7 var(--mono); color: var(--faint); }
+.tickets q { color: var(--ink); quotes: "\201C" "\201D"; }
+.tickets span { display: block; font-size: 14px; color: var(--faint); margin-top: 2px; }
+ul.tickets { padding: 0; }
+
+/* statement */
+.statement { margin: 72px auto 0; padding: 32px 0 32px 28px; border-left: 3px solid var(--ink); }
+.statement p { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.35; letter-spacing: -0.012em; color: var(--ink); font-weight: 500; margin: 0; max-width: 30ch; }
+.statement small { display: block; font-size: 14px; color: var(--faint); margin-top: 14px; font-weight: 400; letter-spacing: 0; }
+
+/* problem to answer map */
+.map { width: 100%; border-collapse: collapse; margin: 32px 0 0; font-size: 15px; line-height: 1.5; }
+.map th { text-align: left; font-weight: 500; font-size: 13px; color: var(--faint); padding: 0 16px 10px 0; border-bottom: 1px solid var(--line-2); }
+.map td { vertical-align: top; padding: 14px 16px 14px 0; border-bottom: 1px solid var(--line); }
+.map td:first-child { color: var(--ink); font-weight: 500; width: 34%; }
+.map td:last-child, .map th:last-child { padding-right: 0; }
+@media (max-width: 640px) { .map, .map tbody, .map tr, .map td { display: block; width: 100% !important; } .map thead { display: none; } .map td { border: 0; padding: 4px 0; } .map tr { padding: 14px 0; border-bottom: 1px solid var(--line); } }
+
+/* pipeline */
+.pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 32px 0 12px; }
+.pipe div { border: 1px solid var(--line-2); border-right-width: 0; padding: 16px 16px 14px; background: var(--page); position: relative; }
+.pipe div:first-child { border-radius: var(--r-m) 0 0 var(--r-m); }
+.pipe div:last-child { border-right-width: 1px; border-radius: 0 var(--r-m) var(--r-m) 0; }
+.pipe div.now { background: var(--tint); }
+.pipe b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; }
+.pipe span { display: block; font-size: 13px; line-height: 1.45; color: var(--faint); margin-top: 4px; }
+.pipe em { font: 500 22px/1 var(--sans); font-style: normal; color: var(--ink); display: block; margin-top: 12px; font-variant-numeric: tabular-nums; }
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.side div { border: 1px dashed var(--line-2); border-radius: var(--r-m); padding: 12px 16px; font-size: 13.5px; line-height: 1.45; color: var(--faint); }
+.side b { color: var(--ink); font-weight: 600; font-size: 14.5px; }
+@media (max-width: 640px) { .pipe { grid-template-columns: 1fr 1fr; } .pipe div { border-right-width: 1px; border-radius: 0 !important; margin: -1px 0 0 -1px; } .side { grid-template-columns: 1fr; } }
+
+/* decision card */
+.rejected { margin: 28px 0 0; padding: 18px 20px; background: var(--ground); border-radius: var(--r-m); font-size: 15px; line-height: 1.55; }
+.rejected b { display: block; font-size: 13px; font-weight: 500; color: var(--faint); margin-bottom: 4px; }
+.rejected p { margin: 0; color: var(--ink-2); }
+
+/* before/after */
+.ba { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-2); border-radius: var(--r-l); overflow: hidden; margin: 36px 0; }
+.ba div { padding: 28px; }
+.ba div + div { border-left: 1px solid var(--line-2); background: var(--ground); }
+.ba span { font-size: 13px; color: var(--faint); display: block; }
+.ba b { display: block; font-size: 52px; line-height: 1.05; letter-spacing: -0.02em; color: var(--ink); font-weight: 600; margin: 10px 0 8px; font-variant-numeric: tabular-nums; }
+.ba p { font-size: 14px; line-height: 1.5; color: var(--body); margin: 0; }
+@media (max-width: 560px) { .ba { grid-template-columns: 1fr; } .ba div + div { border-left: 0; border-top: 1px solid var(--line-2); } }
+.caveat { font-size: 14.5px; line-height: 1.55; color: var(--body); border: 1px solid var(--line); border-radius: var(--r-m); padding: 16px 20px; margin: 0 0 20px; }
+.caveat b { color: var(--ink); }
+
+/* timeline */
+.tl { margin: 28px 0 0; border-top: 1px solid var(--line-2); padding: 0; }
+.tl li { list-style: none; display: grid; grid-template-columns: 104px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.5; }
+.tl time { font: 13px/1.7 var(--mono); color: var(--faint); }
+.tl b { color: var(--ink); font-weight: 600; }
+
+/* outputs */
+.out { width: 100%; border-collapse: collapse; margin-top: 28px; font-size: 15px; line-height: 1.5; }
+.out td { vertical-align: top; padding: 16px 20px 16px 0; border-bottom: 1px solid var(--line); }
+.out tr:first-child td { border-top: 1px solid var(--line-2); }
+.out td:first-child { color: var(--ink); font-weight: 600; width: 220px; }
+.out td:last-child { width: 150px; text-align: right; padding-right: 0; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 640px) { .out td:last-child { display: none; } .out td:first-child { width: 132px; } }
+
+/* sources */
+.sources { font-size: 14px; line-height: 1.55; width: 100%; border-collapse: collapse; margin-top: 24px; }
+.sources th { text-align: left; font-weight: 500; color: var(--faint); font-size: 13px; padding: 0 16px 8px 0; border-bottom: 1px solid var(--line-2); }
+.sources td { vertical-align: top; padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+.sources td:first-child { color: var(--ink); font-weight: 500; width: 30%; }
+
+footer { margin-top: 120px; border-top: 1px solid var(--line); padding: 32px 0 64px; font-size: 13.5px; color: var(--faint); }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; background: rgba(15, 28, 44, .88); z-index: 50; display: none; align-items: center; justify-content: center; padding: 32px; cursor: zoom-out; }
+.lb.open { display: flex; }
+.lb img { max-width: 100%; max-height: 100%; border-radius: var(--r-m); box-shadow: 0 24px 64px rgba(0, 0, 0, .4); }
+
+/* reveal */
+.rv { opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s cubic-bezier(.2, .7, .2, 1); }
+.rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } html { scroll-behavior: auto; } }
+@media print { .rail, .progress, .lb { display: none !important; } .rv { opacity: 1; transform: none; } }
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="bar"></i></div>
+
+<nav class="rail" aria-label="Sections">
+  <a class="act" href="#act-1">Act I · Problems</a>
+  <a href="#p-desk">The desk</a>
+  <a href="#p-sort">Sorting before uploading</a>
+  <a href="#p-bin">One in six, deleted</a>
+  <a href="#p-queue">A queue with no reasons</a>
+  <a href="#p-sync">Approved is not posted</a>
+  <a class="act" href="#act-2">Act II · Solutions</a>
+  <a href="#s-door">One door</a>
+  <a href="#s-status">Status is the map</a>
+  <a href="#s-review">Review beside the paper</a>
+  <a href="#s-turn">Where review happens</a>
+  <a href="#s-dup">Duplicates</a>
+  <a href="#s-batch">Batches</a>
+  <a href="#s-sync">The sync gate</a>
+  <a class="act" href="#act-3">Act III · Outcomes &amp; outputs</a>
+  <a href="#o-outcomes">Outcomes</a>
+  <a href="#o-outputs">Outputs</a>
+  <a href="#o-learned">What I'd keep</a>
+  <a href="#sources">Sources</a>
+</nav>
+
+<header class="hero wide">
+  <div class="label">Case study · FinDesk Inbox · 2026</div>
+  <h1>The accountant shouldn't have to sort the mail</h1>
+  <p class="dek">Designing one inbox for every purchase bill, sales invoice and journal. The product reads the document and works out which book it belongs to. The accountant checks the entry against the paper and signs off.</p>
+  <dl class="meta">
+    <div><dt>Role</dt><dd>Product design: research synthesis, interaction design, coded prototype</dd></div>
+    <div><dt>Product</dt><dd>FinDesk, accounting automation for Indian businesses on Tally and Zoho</dd></div>
+    <div><dt>Timeline</dt><dd>Prototype from 3 Oct 2026. In UAT 16 Oct. With customers by end of October.</dd></div>
+    <div><dt>Evidence</dt><dd>4,158 demo calls, 92,339 upload events, 71,519 bill files, 4,353 tickets</dd></div>
+  </dl>
+</header>
+
+<figure class="wide rv">
+  <div class="frame"><img src="img/inbox-all.jpg" alt="FinDesk Inbox, All tab: 48 documents with party, amount, status, voucher type and when each arrived" width="2880" height="1800"></div>
+  <figcaption>The Inbox in the prototype. Demo company Tillwave has 48 documents: 22 waiting for review, 17 approved, 3 caught as duplicates. Screens in this case study are from the working prototype; names and GSTINs on them are fictitious.</figcaption>
+</figure>
+
+<div class="band wide rv">
+  <div><b class="num">17.3%</b><span>of bill files uploaded between April and November 2026 were deleted instead of booked. 12,356 of 71,519.</span></div>
+  <div><b class="num">54%</b><span>of people who upload use two or more kinds of document, each with its own upload screen.</span></div>
+  <div><b class="num">200</b><span>purchase bills a month at the median business, with an accounts team of three.</span></div>
+  <div><b class="num">635</b><span>bills uploaded by one person in one day. The median day is 6.</span></div>
+</div>
+
+<!-- ============================ ACT I ============================ -->
+<section id="act-1">
+  <div class="act-open wide">
+    <div class="tag"><span>Act I</span><span>Problems</span></div>
+    <h2>The pile on the desk</h2>
+    <p>Before any screen was drawn, the question was what actually lands on an accountant's desk in a month, and what the product did with it. The answers came from demo calls, upload logs and the bug tracker.</p>
+  </div>
+
+  <div class="block col" id="p-desk">
+    <h3>Three people, two hundred bills, one copy of Tally</h3>
+    <p>Sales ran 4,158 demo calls between December 2025 and September 2026. Each transcript was tagged for the pain the prospect described. The picture is consistent enough to design for.</p>
+    <p>The median business books <strong>200 purchase bills a month</strong> (half fall between 70 and 500). The accounts team is <strong>three people</strong>. <strong>81% keep their books in Tally</strong>. Bills do not arrive as tidy PDFs: WhatsApp came up in 47% of the calls, and handwritten bills in 58%.</p>
+
+    <div class="chart rv">
+      <h5>What prospects said hurts</h5>
+      <p class="sub">Share of 3,492 tagged demo calls. A call can carry several tags.</p>
+      <div class="hb"><span class="t">Manual data entry</span><span class="bar"><i style="width:95.6%"></i></span><span class="v">96%<small>3,340</small></span></div>
+      <div class="hb"><span class="t">Time it takes</span><span class="bar"><i style="width:71.6%"></i></span><span class="v">72%<small>2,500</small></span></div>
+      <div class="hb"><span class="t">Can't keep up as volume grows</span><span class="bar"><i style="width:42.9%"></i></span><span class="v">43%<small>1,498</small></span></div>
+      <div class="hb"><span class="t">Errors</span><span class="bar"><i class="soft" style="width:16%"></i></span><span class="v">16%<small>560</small></span></div>
+      <div class="hb"><span class="t">Depends on one accountant</span><span class="bar"><i class="soft" style="width:14%"></i></span><span class="v">14%<small>490</small></span></div>
+      <div class="hb"><span class="t">Fear of a compliance miss</span><span class="bar"><i class="soft" style="width:13.3%"></i></span><span class="v">13%<small>464</small></span></div>
+      <p class="src">Source: demo call analysis, 19 Dec 2025 to 17 Sep 2026. Tags are assigned by a model from the transcript, then spot-checked.</p>
+    </div>
+
+    <p>So the promise people buy is simple: stop typing bills. The upload log shows when they try to collect on it.</p>
+
+    <div class="chart rv">
+      <h5>Bills uploaded, by hour of the working day</h5>
+      <p class="sub">78,824 bill uploads, India time. 86% land between 10 am and 6 pm, with a dip at lunch.</p>
+      <div class="cols" aria-hidden="true">
+        <div class="c"><i style="height:2.2%"></i></div><div class="c"><i style="height:1.5%"></i></div><div class="c"><i style="height:.5%"></i></div><div class="c"><i style="height:.3%"></i></div><div class="c"><i style="height:.1%"></i></div><div class="c"><i style="height:.3%"></i></div><div class="c"><i style="height:.2%"></i></div><div class="c"><i style="height:2.1%"></i></div><div class="c"><i style="height:2%"></i></div><div class="c"><i style="height:11.4%"></i></div>
+        <div class="c hi"><i style="height:57.3%"></i></div><div class="c hi"><i style="height:84.7%"></i></div><div class="c hi"><i style="height:100%"></i></div><div class="c hi"><i style="height:54.9%"></i></div><div class="c hi"><i style="height:69.6%"></i></div><div class="c hi"><i style="height:96%"></i></div><div class="c hi"><i style="height:88.9%"></i></div><div class="c hi"><i style="height:85.8%"></i></div>
+        <div class="c"><i style="height:37.7%"></i></div><div class="c"><i style="height:10.7%"></i></div><div class="c"><i style="height:13.2%"></i></div><div class="c"><i style="height:5.4%"></i></div><div class="c"><i style="height:6.9%"></i></div><div class="c"><i style="height:5.5%"></i></div>
+      </div>
+      <div class="axis"><span>0</span><span></span><span></span><span>3</span><span></span><span></span><span>6</span><span></span><span></span><span>9</span><span></span><span></span><span>12</span><span></span><span></span><span>15</span><span></span><span></span><span>18</span><span></span><span></span><span>21</span><span></span><span></span></div>
+      <p class="src">Source: product upload events, 12 Dec 2025 to 11 Nov 2026. Peak hour is noon with 10,695 uploads.</p>
+    </div>
+
+    <p>This is desk work, done in office hours, in sittings. That matters later: a queue for this user is something they sit down and clear, not something they check between meetings.</p>
+  </div>
+
+  <div class="block col" id="p-sort">
+    <h3>Problem one: you had to sort the mail before the product would take it</h3>
+    <p>Every kind of document had its own front door. Purchase bills went into Purchases. Sales invoices went into Sales. Bank statements went into Banking. The purchase register and GSTR-2B went into GST reconciliation. Five kinds of file, four modules, and the person holding the file had to know which was which before uploading anything.</p>
+    <p>That would be fine if people only ever handled one kind. They don't.</p>
+
+    <div class="chart rv">
+      <h5>How many kinds of document one person uploads</h5>
+      <p class="sub">1,201 people who uploaded at least once.</p>
+      <div class="hb"><span class="t">One kind</span><span class="bar"><i class="soft" style="width:46.5%"></i></span><span class="v">558<small>46%</small></span></div>
+      <div class="hb"><span class="t">Two kinds</span><span class="bar"><i style="width:31.9%"></i></span><span class="v">383<small>32%</small></span></div>
+      <div class="hb"><span class="t">Three kinds</span><span class="bar"><i style="width:14%"></i></span><span class="v">168<small>14%</small></span></div>
+      <div class="hb"><span class="t">Four kinds</span><span class="bar"><i style="width:5.7%"></i></span><span class="v">68<small>6%</small></span></div>
+      <div class="hb"><span class="t">All five</span><span class="bar"><i style="width:2%"></i></span><span class="v">24<small>2%</small></span></div>
+      <p class="src">Source: product upload events. Kinds are purchase bill, sales invoice, bank statement, purchase register, GSTR-2B. 643 people (54%) use two or more.</p>
+    </div>
+
+    <p>A scanned page does not announce what it is. A debit note looks like an invoice. A vendor's bill to you and your bill to a customer are the same template with the names swapped. When the upload screen asks the person to decide and they get it wrong, the product reads a sales invoice as a purchase bill, and the only repair is to delete it and start again somewhere else.</p>
+  </div>
+
+  <div class="block col" id="p-bin">
+    <h3>Problem two: one upload in six ended up in the bin</h3>
+    <p>Between 23 April and 11 November 2026, 1,014 companies uploaded 71,519 bill files. This is what became of them.</p>
+
+    <div class="chart rv">
+      <h5>What happened to 71,519 bill files</h5>
+      <p class="sub">Each file ends as a booked bill, a deleted file, or is still waiting.</p>
+      <div class="stack" role="img" aria-label="81.4% reviewed and booked, 17.3% deleted, 1.3% waiting"><i class="a" style="width:81.4%"></i><i class="b" style="width:17.3%"></i><i class="c" style="width:1.3%"></i></div>
+      <div class="key"><span>Reviewed and booked <b>58,223</b> · 81.4%</span><span class="kb">Deleted <b>12,356</b> · 17.3%</span><span class="kc">Still waiting <b>940</b> · 1.3%</span></div>
+      <p class="src">Source: daily bill file status per company, 23 Apr to 11 Nov 2026.</p>
+    </div>
+
+    <p>The deleted share is not a few messy accounts dragging the average. Among the 113 companies that uploaded 100 files or more, the median company deleted <strong>17.8%</strong> of what it uploaded, and 38 of them deleted more than one file in four. It also didn't fade as the product matured.</p>
+
+    <div class="chart rv">
+      <h5>Share of uploaded bill files deleted, by month</h5>
+      <p class="sub">2026. Between 14% and 23% in every month.</p>
+      <div class="mcols" aria-hidden="true">
+        <div><em>22.7%</em><i style="height:100%"></i></div>
+        <div><em>15.7%</em><i style="height:69.2%"></i></div>
+        <div><em>18.5%</em><i style="height:81.5%"></i></div>
+        <div><em>13.9%</em><i style="height:61.2%"></i></div>
+        <div><em>18.2%</em><i style="height:80.2%"></i></div>
+        <div><em>17.2%</em><i style="height:75.8%"></i></div>
+      </div>
+      <div class="mlab"><span>May<br>7,369</span><span>Jun<br>9,909</span><span>Jul<br>13,282</span><span>Aug<br>11,566</span><span>Sep<br>14,699</span><span>Oct<br>12,286</span></div>
+      <p class="src">Source: daily bill file status per company. Figures under each month are files uploaded.</p>
+    </div>
+
+    <p>The log records that a file was deleted, not why. The bug tracker fills in the reasons, and they are the ones you would guess: the same bill uploaded twice, a file that was never a purchase bill, a reading too wrong to be worth correcting. Uploading itself was not the weak point. Only 2% of bill uploads failed outright (1,546 of 78,824). The files got in. They just weren't always worth keeping.</p>
+    <p>Every deleted file is a small tax: someone uploaded it, waited for it to be read, opened it, judged it and threw it out. At 200 bills a month, one in six is 35 bills of wasted handling.</p>
+  </div>
+
+  <div class="block col" id="p-queue">
+    <h3>Problem three: the queue couldn't say what it held or why</h3>
+    <p>Bills waiting for a person sat in a "Needs review" list inside Purchases. These are titles of tickets raised against that list in the four months before the redesign, customer names removed.</p>
+
+    <ul class="tickets rv">
+      <li><time>15 Jun 2026</time><div><q>Not able to tell the number of bills in needs review page</q><span>The queue had no count. Nobody could tell how much work was left.</span></div></li>
+      <li><time>13 Jul 2026</time><div><q>Able to approve bills from needs review tab without selecting voucher type</q><span>The most consequential field on the voucher was optional by accident.</span></div></li>
+      <li><time>1 and 2 Sep 2026</time><div><q>Duplicate bill got approved</q><span>Raised by two different customers on consecutive days. A duplicate in the books overstates purchases and input tax credit.</span></div></li>
+      <li><time>3 Sep 2026</time><div><q>Bill went missing after Needs Review</q><span>The file left one list and didn't show in the next. No status told the user where it went.</span></div></li>
+      <li><time>23 Sep 2026</time><div><q>Duplicate bill upload prevention, Purchase</q><span>An open request, not a bug: stop the second copy at the door.</span></div></li>
+    </ul>
+
+    <p>Read together, these are one problem. The product had a list of files, not a model of where a document is in its life. Without that model it could not count the queue, could not stop an incomplete voucher, and could not tell a duplicate from a new bill.</p>
+    <p>Volume makes it worse. On a median day a person uploads 6 bills. On one day in ten they upload 33 or more, and there were 326 days when someone uploaded 50 or more in a sitting. A queue has to work for both.</p>
+  </div>
+
+  <div class="block col" id="p-sync">
+    <h3>Problem four: approved is not the same as posted</h3>
+    <p>The accountant's job is done when the voucher is in Tally, not when it looks right in FinDesk. In just over a year the product ran 29,477 syncs carrying 474,358 items to customers' books. Of 4,353 tickets in the tracker, <strong>597 have "sync" in the title</strong>, more than mention uploads (260) and extraction (201) together.</p>
+    <p>I had already worked on this in an earlier case study on sync failures. Its lesson carried straight into the Inbox: a voucher that will be rejected by the ERP should be stopped, named and fixed before it is sent, by the same person, in the same place.</p>
+  </div>
+
+  <div class="statement col rv">
+    <p>Let the accountant drop anything in one place, always see where it is, and never approve something the books will reject.</p>
+    <small>The brief the four problems reduce to.</small>
+  </div>
+</section>
+
+<!-- ============================ ACT II ============================ -->
+<section id="act-2">
+  <div class="act-open wide">
+    <div class="tag"><span>Act II</span><span>Solutions</span></div>
+    <h2>One desk, and the arguments it took to build it</h2>
+    <p>Seven decisions make up the Inbox. Each answers one of the problems above. Several of them replaced a first answer that was built, used and thrown out.</p>
+  </div>
+
+  <div class="col">
+    <table class="map rv">
+      <thead><tr><th>Problem</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td>Sorting before uploading</td><td>One door for every voucher document. The product proposes the book; one control changes it.</td></tr>
+        <tr><td>One in six deleted</td><td>Duplicates caught and parked before review. A wrong book is corrected in place, not deleted and re-uploaded.</td></tr>
+        <tr><td>A queue with no reasons</td><td>Seven statuses shown as four counted tabs. Review happens in the full form, beside the source document.</td></tr>
+        <tr><td>Approved is not posted</td><td>A gate before sync that holds back what the ERP would reject, with the reason and one fix.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="block col" id="s-door">
+    <h3>One door, three ways in</h3>
+    <p>Upload stopped being a feature of each module. There is one button, and it does not ask what the file is. The same dialog shows the two ways a document can arrive without anyone opening FinDesk at all: a forwarding address for the company and a connected WhatsApp number. Those two matter because that is where bills already are. A vendor emails the invoice; the shop floor photographs the delivery challan.</p>
+  </div>
+  <div class="wide pair rv">
+    <figure>
+      <div class="frame"><img src="img/upload-dialog.jpg" alt="Upload documents dialog: drop zone, forwarding email address, connected WhatsApp number" width="1040" height="1140"></div>
+      <figcaption><b>One upload dialog.</b> Files, a forwarding address, a WhatsApp number. No question about document type.</figcaption>
+    </figure>
+    <figure>
+      <div class="frame"><img src="img/detail-tabs.jpg" alt="Inbox list showing documents from WhatsApp and email with status and voucher type" width="2400" height="750"></div>
+      <figcaption><b>Where it came from stays visible.</b> The Source column says Email or WhatsApp, and the product's proposed book (Purchase, Sales, Journal) sits beside it with the mark that shows it was predicted.</figcaption>
+      <div class="rejected"><b>Scope, stated plainly</b><p>The Inbox takes documents that become vouchers: purchase bills, sales invoices, journals. Bank statements and GST returns keep their own modules, because they are not one document becoming one entry. The Inbox does not pretend otherwise.</p></div>
+    </figure>
+  </div>
+
+  <div class="block col" id="s-status">
+    <h3>Status is the map</h3>
+    <p>The missing model from Act I became the spine of the design. A document is always in exactly one of seven states, and the tabs are those states with a count on each.</p>
+    <div class="pipe rv">
+      <div><b>Received</b><span>File is in. Nothing read yet.</span></div>
+      <div><b>Extracting</b><span>Being read and coded.</span></div>
+      <div class="now"><b>Needs review</b><span>Waiting for a person.</span><em>22</em></div>
+      <div><b>Approved</b><span>A voucher, ready to sync.</span><em>17</em></div>
+    </div>
+    <div class="side rv">
+      <div><b>Duplicate · 3</b><br>Same party and invoice number as something already here. Parked, not mixed into the queue.</div>
+      <div><b>Failed</b> and <b>Deleted</b><br>Unreadable files say so and offer manual entry. Deleted documents can be restored.</div>
+    </div>
+    <p style="margin-top:24px">Two rules keep the counts honest. A file that has not been read belongs to no book yet, so Received, Extracting and Failed live only in the Inbox. And All includes documents still being read, so a file finishing extraction adds one to Needs review without the total moving. The ticket about not knowing how many bills are waiting cannot be raised against this screen: the number is on the tab, in the sidebar, and in the counter on every review screen.</p>
+  </div>
+
+  <div class="block col" id="s-review">
+    <h3>Review happens in the form, beside the paper</h3>
+    <p>The first idea for review was lighter: a summary card per bill with the debit and credit lines and two buttons, "Looks right" and "Something's wrong". It was built and rejected within days. A summary has no source document, no editable fields and no way to fix what is wrong, so an accountant cannot actually judge anything on it. A decision about a voucher needs the voucher.</p>
+    <p>So review is the real entry form with the document next to it, and the design work went into making that pairing fast.</p>
+  </div>
+  <figure class="wide rv">
+    <div class="frame">
+      <img src="img/review-highlight.jpg" alt="Review screen: source invoice on the left zoomed to the invoice number, the entry form on the right with the Supplier invoice no. field focused" width="2880" height="1800">
+      <span class="pin" style="left:17.2%;top:40.5%">1</span>
+      <span class="pin" style="left:97.4%;top:14.3%">2</span>
+      <span class="pin" style="left:57.6%;top:2.9%">3</span>
+      <span class="pin" style="left:27%;top:2.9%">4</span>
+      <span class="pin" style="left:45.8%;top:38.3%">5</span>
+    </div>
+    <ol class="legend">
+      <li><i>1</i><span><b>The document follows the field.</b> Focus "Supplier invoice no." and the page zooms to where that number is printed, boxes it and dims the rest.</span></li>
+      <li><i>2</i><span><b>The field being checked.</b> BLR/2610/44871, read from a Brightwire Networks invoice for ₹94,400.</span></li>
+      <li><i>3</i><span><b>The counter names the queue.</b> "Documents 10 of 22 · Inbox › Needs review". Approve &amp; Next moves to 11.</span></li>
+      <li><i>4</i><span><b>Post as.</b> The book and voucher type in one control, changeable without leaving the document.</span></li>
+      <li><i>5</i><span><b>New, said once.</b> A vendor not in the books is tagged on the field, with the create action beside it.</span></li>
+    </ol>
+  </figure>
+  <div class="col">
+    <p>Three details came out of real constraints.</p>
+    <h4>The field highlighter needed real paper</h4>
+    <p>Checking a field against a document only works if the document looks like one. There are no openly licensed Indian GST invoices that are both real and safe to show, so the prototype generates its own: 86 documents on five templates modelled on what accountants actually receive, including a boxed Tally-style tax invoice, a corporate ERP invoice, an electricity bill and a filling station's bill of supply. Every printed value has a recorded position, which is what lets the viewer zoom to it. One invoice number deliberately sits under a "Received" rubber stamp, because that happens, and the form flags it.</p>
+    <h4>Fewer fields, without hiding the voucher</h4>
+    <p>The first form carried every field the ERP accepts. It was too much to scan. The line was drawn at: the voucher's own fields and the party with its details stay on the form; accounting and additional details sit under "More details", which opens in place. Footer sheets and dialogs were both tried for those extras and both rejected, because each took the accountant away from the document they were checking. In the usage data, 69% of vendor mismatches (1,412 of 2,044) were resolved by creating a new vendor, which is why "New" lives on the vendor field with the create action attached and not in a separate masters screen.</p>
+    <h4>One control to correct the product's guess</h4>
+    <p>When the product guesses the wrong book, the old repair was delete and re-upload. Now it is the "Post as" control in the header. It first shipped as two selects, one for the book and one for the voucher type. Two controls for one decision confused everyone who tried it, so it became a single grouped menu: Purchase, Sales and Journal as headings, their voucher types beneath.</p>
+  </div>
+  <figure class="wide rv">
+    <div class="frame"><img src="img/review-post-as.jpg" alt="Post as menu open, listing voucher types under Purchase Voucher, Sales Voucher and Journal Voucher" width="2880" height="1800"></div>
+    <figcaption><b>Post as.</b> Choosing "Sales" here moves the document to the Sales book and swaps the form, and the reviewer stays on the same document. Nothing is deleted and nothing is uploaded twice.</figcaption>
+  </figure>
+
+  <div class="block col" id="s-turn">
+    <h3>The turn: where does review happen?</h3>
+    <p>Halfway through, the design ran into its own premise. If the Inbox holds every document, should it be the only place review happens? That is the tidy answer. It is also wrong for half the users.</p>
+    <p>A firm owner or a senior accountant wants one list of everything that is waiting. A clerk who only does sales wants the sales that are waiting and should never be sent into a list full of purchase bills to find them. Forcing both through the Inbox would have rebuilt the sorting problem from Act I, with people sorting a list instead of files.</p>
+    <p>The answer was <strong>two doors, one review screen</strong>. The Inbox lists every book. Each register (Purchases, Sales, Journals) has its own Needs review tab listing only its own. Both open the same review screen, and the list you came from is your queue: the counter names it, Back returns to it, and Approve &amp; Next stays inside it. At the end of a book's list, the product says the book is clear and how many documents other books still hold.</p>
+    <div class="rejected"><b>Rejected</b><p>The Inbox as the only place to review. It was simpler to build and to explain, and it would have made every single-book user worse off.</p></div>
+  </div>
+  <figure class="wide rv">
+    <div class="frame"><img src="img/review-journal.jpg" alt="Journal voucher review: depreciation note on the left, balanced journal entries on the right with debits equal to credits" width="2880" height="1800"></div>
+    <figcaption><b>The same screen for a journal.</b> A provisional depreciation note for H1 FY 2026-27, read into four ledger lines. Total debit ₹88,80,000, total credit ₹88,80,000, and the form says so in words: "Debits equal credits".</figcaption>
+  </figure>
+
+  <div class="block col" id="s-dup">
+    <h3>Duplicates are stopped before they are reviewed</h3>
+    <p>"Duplicate bill got approved" was the most expensive ticket in Act I, so duplicates got their own state, their own tab and a hard stop. A document that matches a posted voucher on vendor and invoice number never enters Needs review. If someone opens it, the screen says what it matched, links to that voucher, and keeps Approve disabled until one of the two matching fields is changed.</p>
+  </div>
+  <figure class="wide rv">
+    <div class="frame"><img src="img/review-duplicate.jpg" alt="A duplicate invoice in review: banner says this invoice is already in your books, with a link to the posted voucher, and Approve is disabled" width="2880" height="1800"></div>
+    <figcaption><b>A real case from the demo data.</b> A Devonix Infotech invoice for ₹33,67,720 arrives on WhatsApp at 2:12 am. It was already booked on 4 Sep as PUR/26-27/0312. The banner names the match and links to it; "Approve &amp; Next" is greyed out. The wording is deliberate: it says what is the same and what to change, not "Error: duplicate".</figcaption>
+  </figure>
+
+  <div class="block col" id="s-batch">
+    <h3>Built for the day with 600 bills, usable on the day with 6</h3>
+    <p>For a small sitting, Approve &amp; Next is enough: one key path through the queue. For the heavy days there is a bulk bar. Select rows and it offers the four fields that are usually shared across a batch from one vendor (vendor, GST registration, voucher type, ledger) and Approve. It shows all four at once with no paging, because a control you have to scroll to find is a control people don't use.</p>
+  </div>
+  <figure class="wide rv">
+    <div class="frame plain"><img src="img/detail-bulk.jpg" alt="Three rows selected and a floating bar offering Select all 22, Vendor, GST, Voucher, Ledger and Approve" width="2400" height="540"></div>
+    <figcaption><b>The bulk bar.</b> Three selected, or "Select all 22". A mixed selection can still be approved together; documents that are not ready are skipped and the reason is given for each.</figcaption>
+  </figure>
+
+  <div class="block col" id="s-sync">
+    <h3>The gate before the books</h3>
+    <p>Approval produces a voucher. Sync puts it in the ERP. Between them sits the last decision, and the one with the roughest history.</p>
+    <p>The gate checks approved vouchers against what the ERP will accept and splits them into ready and held back. Held vouchers are grouped by cause, in the ERP's own terms, each with one fix. Four causes can be found before sending (a ledger, a party or a GSTIN the ERP doesn't have; a closed period). Two only the ERP can find (a voucher number clash, a GST head), and those come back named, not as "Sync failed".</p>
+  </div>
+  <div class="wide pair rv">
+    <figure>
+      <div class="frame"><img src="img/sync-gate.jpg" alt="Sync to ERP dialog: 13 ready to sync, 4 held back, grouped by reason with a fix for each" width="1360" height="1500"></div>
+      <figcaption><b>The gate, on demo data.</b> 13 of 17 vouchers ready (₹68,60,000). 4 held back (₹20,40,000) under three reasons.</figcaption>
+    </figure>
+    <div>
+      <p style="margin-top:0">The first version of this dialog followed the product's standard dialog pattern exactly: a plain heading, hairline rows, small dots. It was correct and it was useless. A status dialog has to rank what it shows, and that one ranked nothing. The rebuilt gate has three zones: a tally with one large figure, the reasons in one framed list, and a single row linking to the review queue.</p>
+      <p>Then it had to survive real volume. What happens with 13 holds, or 130? The dialog is one fixed size in every state. Only the reasons list scrolls. One reason opens at a time and its header stays pinned so the bulk fix stays in reach. Each reason shows its five largest vouchers, then offers to open the rest in the Inbox, filtered and labelled with the reason.</p>
+      <div class="rejected"><b>Kept optional on purpose</b><p>"Sync all 17 anyway" stays in the footer. The earlier sync work showed that accountants sometimes want the ERP's own verdict, and a gate that cannot be walked past gets resented.</p></div>
+      <p style="margin-top:20px">The cause text uses the voucher's own facts: <em>"Freight Inward" isn't in ERP's chart of accounts yet.</em> One click on "Create 2 ledgers" clears both vouchers under that reason and they join the run.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ACT III ============================ -->
+<section id="act-3">
+  <div class="act-open wide">
+    <div class="tag"><span>Act III</span><span>Outcomes &amp; outputs</span></div>
+    <h2>What changed, and what exists now</h2>
+    <p>The Inbox reached UAT on 16 October 2026 and customers by the end of that month, under the name Voucher Desk. Four weeks of data is early. Here is what it shows, what it doesn't, and what was made.</p>
+  </div>
+
+  <div class="block col" id="o-outcomes">
+    <h3>Outcome one: fewer uploads thrown away</h3>
+    <p>The deleted share was the number this project was pointed at, so it is the first one to check.</p>
+    <div class="ba rv">
+      <div><span>Five weeks before UAT · 14 Sep to 18 Oct</span><b>19.1%</b><p>2,765 of 14,453 bill files deleted.</p></div>
+      <div><span>First two full weeks with customers · 26 Oct to 8 Nov</span><b>13.7%</b><p>691 of 5,052 bill files deleted.</p></div>
+    </div>
+    <div class="caveat"><b>Read this as a signal, not a result.</b> Two weeks is short. Recent files have had less time to be deleted, which flatters the newer number. The rollout was not a controlled test, and other fixes shipped in the same window. The week of 2 Nov on its own was 11.9%, the lowest full week in the data, which is why I think the direction is real. I would not quote the size yet.</div>
+
+    <h3 style="margin-top:56px">Outcome two: it shipped, and the tracker shows what shipping taught</h3>
+    <p>More than 40 tickets were raised against the Inbox between 16 October and 10 November. Most are closed. They sort into three lessons, and each one changed the next version of the prototype.</p>
+    <ul class="tickets rv">
+      <li><time>19 Oct 2026</time><div><q>Inbox review form does not pre-fill GST Registration and Voucher Type, although the same bill does in the AP module</q><span><strong>Parity is the feature.</strong> A unified form that knows less than the module it replaces is a downgrade. Seven early tickets were this one in different fields.</span></div></li>
+      <li><time>20 Oct 2026</time><div><q>Sales Voucher in Inbox: missing customer error shows a technical message</q><span><strong>The quieter book gets the bugs.</strong> Bills are 99% of volume, so sales paths were the least exercised. The production-readiness pass on 27 Oct went through every route for this.</span></div></li>
+      <li><time>4 Nov 2026</time><div><q>Uploaded files stay in "Extracting" for more than 5 hours and never move to Needs Review or Failed</q><span><strong>Every status needs an exit.</strong> A state a document can be stuck in is a state the user is stuck in. Failed, with manual entry, has to be reachable from every step before it.</span></div></li>
+    </ul>
+
+    <h3 style="margin-top:56px">Outcome three: the old tickets have nowhere to land</h3>
+    <p>This one is structural, not statistical. Each ticket quoted in Act I is closed off by a rule in the design, which is a stronger kind of fix than a patch.</p>
+    <table class="map rv">
+      <thead><tr><th>Ticket from Act I</th><th>What now prevents it</th></tr></thead>
+      <tbody>
+        <tr><td>Can't tell how many bills need review</td><td>A count on every tab, on the sidebar item, and "10 of 22" on the review screen.</td></tr>
+        <tr><td>Approved without a voucher type</td><td>Voucher type is part of "Post as" in the header. A document cannot be approved without a book and a type.</td></tr>
+        <tr><td>Duplicate bill got approved</td><td>Duplicates never enter the review queue, and Approve is disabled until the match is resolved.</td></tr>
+        <tr><td>Bill went missing after review</td><td>One of seven statuses at all times. Approved documents keep a read-only snapshot and a link to the posted voucher.</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin-top:40px">Not measured yet</h4>
+    <p>Three numbers would settle whether this worked, and none is instrumented today: the time from opening a document to approving it, the share of documents approved with no field edited, and how often "Post as" is used to move a document between books. The last one is the direct measure of the sorting problem. Without it, the claim that the product now sorts the mail rests on the delete rate alone.</p>
+  </div>
+
+  <div class="block col" id="o-outputs">
+    <h3>Outputs</h3>
+    <p>What exists at the end, in the order a document meets it.</p>
+    <table class="out rv">
+      <tr><td>The queue</td><td>One list for three books. Four counted tabs over seven statuses, nine configurable columns, filters by source, voucher type and received date, and a bulk bar.</td><td>48 seeded documents</td></tr>
+      <tr><td>The review screen</td><td>Purchase, sales and journal forms on one layout, with the source document, field-following highlighter, Post as, duplicate and compliance banners, Approve &amp; Next.</td><td>3 forms, 1 screen</td></tr>
+      <tr><td>Source documents</td><td>Generated invoices, bills and journal notes on five templates modelled on Indian paper, each with recorded field positions.</td><td>86 documents</td></tr>
+      <tr><td>The sync gate</td><td>Ready and held back, six named causes, per-voucher and per-reason fixes, a fixed-size dialog tested against long lists.</td><td>6 causes, 2 fix types</td></tr>
+      <tr><td>Around the queue</td><td>Notification centre that separates work to do from updates, a command palette that finds a document by invoice number or party, empty states that show where the documents are.</td><td></td></tr>
+      <tr><td>The prototype</td><td>Next.js, all state in the browser, with a folder-copy contract to the production app so screens moved across as code and not as redrawn mockups.</td><td>Light and dark</td></tr>
+    </table>
+
+    <ul class="tl rv">
+      <li><time>3 Oct 2026</time><div><b>Start over.</b> The first visual overhaul was rejected and the prototype was rebuilt on the product's design system.</div></li>
+      <li><time>5 to 8 Oct</time><div><b>The form and the queue.</b> Priority form, source documents and the highlighter, "two doors, one review screen", notification centre.</div></li>
+      <li><time>16 Oct</time><div><b>UAT.</b> First tickets the same day.</div></li>
+      <li><time>18 Oct</time><div><b>Summary cards rejected.</b> Review moves fully into the form.</div></li>
+      <li><time>22 Oct</time><div><b>Renamed Voucher Desk</b> in production. First customer tickets follow on 27 Oct.</div></li>
+      <li><time>27 Oct</time><div><b>Production-readiness pass.</b> Keyboard, focus, skeletons, error boundary, command palette.</div></li>
+      <li><time>12 Nov</time><div><b>Sync gate.</b> Built, rejected for flat hierarchy, rebuilt, then rebuilt again for scale.</div></li>
+    </ul>
+  </div>
+
+  <div class="block col" id="o-learned">
+    <h3>What I'd keep from this</h3>
+    <h4>Start from what gets thrown away</h4>
+    <p>Usage dashboards showed uploads climbing every month. The deleted share was sitting in the same table and told the opposite story. The waste metric found the project.</p>
+    <h4>A state model is a design deliverable</h4>
+    <p>Four of the five old tickets were not screen problems. They were the absence of a rule about where a document is. Drawing seven statuses and their exits did more than any layout.</p>
+    <h4>The tidy answer was wrong twice</h4>
+    <p>One place to review, and one pattern for every dialog. Both were consistent and both failed the person using them. Consistency is worth breaking when it is defended with a reason.</p>
+  </div>
+
+  <div class="block col" id="sources">
+    <h3>Sources and method</h3>
+    <p>Every figure here is a count from a company system, queried on 12 Nov 2026. Nothing is estimated or projected. Customer and people names are removed; ticket titles are quoted as written.</p>
+    <table class="sources">
+      <thead><tr><th>Source</th><th>What it gave</th><th>Limits</th></tr></thead>
+      <tbody>
+        <tr><td>Demo call analysis</td><td>4,158 calls, 19 Dec 2025 to 17 Sep 2026. Pain tags, accounting tool, stated volumes, team size.</td><td>Prospects, not customers. Volumes are self-reported (2,372 calls), team size on 1,564. Keyword mentions count either speaker.</td></tr>
+        <tr><td>Product upload events</td><td>92,339 uploads by 1,201 people, 12 Dec 2025 to 11 Nov 2026. Type, hour, success or failure.</td><td>Counts upload attempts, not distinct documents.</td></tr>
+        <tr><td>Daily bill file status</td><td>71,519 files, 1,014 companies, from 23 Apr 2026. Reviewed, deleted, waiting.</td><td>No reason recorded for deletion. Company level, not per user.</td></tr>
+        <tr><td>Bug tracker</td><td>4,353 tickets since Sep 2024. Title searches and the tickets quoted.</td><td>Title keyword counts undercount themes. Tickets reflect what gets reported.</td></tr>
+        <tr><td>Sync events</td><td>29,477 runs, 474,358 items, from 17 Oct 2025.</td><td>Success or failure per item is not in this log.</td></tr>
+        <tr><td>The prototype</td><td>All screens, and the figures printed on them.</td><td>Demo data. Sync verdicts are mocked to exercise each state.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer><div class="col">FinDesk Inbox case study · Screens captured from the prototype at 1440 × 900 on 12 Nov 2026 · Click any screen to enlarge.</div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-label="Enlarged screen"><img alt=""></div>
+
+<script>
+(function () {
+  var bar = document.getElementById('bar');
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  document.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  var lb = document.getElementById('lb');
+  var lbImg = lb.querySelector('img');
+  document.querySelectorAll('.frame img').forEach(function (img) {
+    img.addEventListener('click', function () {
+      lbImg.src = img.src; lbImg.alt = img.alt; lb.classList.add('open');
+    });
+  });
+  lb.addEventListener('click', function () { lb.classList.remove('open'); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    rv.forEach(function (el) { io.observe(el); });
+
+    var links = Array.prototype.slice.call(document.querySelectorAll('.rail a'));
+    var byId = {};
+    links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+    var spy = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && byId[e.target.id]) {
+          links.forEach(function (a) { a.classList.remove('on'); });
+          byId[e.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) spy.observe(el); });
+  } else {
+    rv.forEach(function (el) { el.classList.add('in'); });
+  }
+})();
+</script>
+</body>
+</html>

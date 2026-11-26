@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinOps Foundations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap">
+<style>
+/* Layout: a ledger-style spec sheet. Sticky section index on the left (desktop),
+   spec rows with live specimens on the right. Built only from the prototype's
+   own tokens, so the sheet itself is an example of the system. */
+:root {
+  /* Ink Navy, light */
+  --ink: #1c222b; --body: #424853; --faint: #575e69;
+  --page: #ffffff; --panel: #ffffff; --sunken: #eff4fc; --fill: #eff4fc;
+  --line: #e2e6ee; --line-2: #d0d4dc; --line-strong: #9ea5b2;
+  --brand: #324ca8; --brand-hover: #243989; --brand-tint: #f1f7ff; --brand-border: #c9dcff;
+  --success: #00692c; --success-bg: #effaf1;
+  --warning: #864000; --warning-bg: #fff5ea;
+  --danger: #a20611; --danger-bg: #fff1ef;
+  --on-fill: #ffffff;
+  --viz-1: #4260c4; --viz-2: #0f9b85; --viz-3: #7a5ad6; --viz-4: #d9692f; --viz-5: #b650a0; --viz-neutral: #9ea5b2;
+  --e1: 0 1px 2px rgb(17 25 50 / 0.06);
+  --e2: 0 4px 16px rgb(17 25 50 / 0.09), 0 1px 3px rgb(17 25 50 / 0.05);
+  --e3: 0 12px 40px rgb(17 25 50 / 0.12), 0 2px 6px rgb(17 25 50 / 0.06);
+  --ring: 0 0 0 3px var(--brand-tint);
+
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --r-xs: 4px; --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ink: #f2f5fb; --body: #bec4d2; --faint: #a0a8b8;
+    --page: #090e1a; --panel: #101623; --sunken: #181e2b; --fill: #1b212f;
+    --line: #272e3c; --line-2: #39404f; --line-strong: #565e6e;
+    --brand: #a7c2ff; --brand-hover: #c9dcff; --brand-tint: #1a264b; --brand-border: #364983;
+    --success: #97d6a7; --success-bg: #112a19;
+    --warning: #eeb87e; --warning-bg: #362107;
+    --danger: #ffa498; --danger-bg: #3c1714;
+    --on-fill: #ffffff;
+    --viz-1: #5b7be0; --viz-2: #139a83; --viz-3: #8a6fe0; --viz-4: #d0662d; --viz-5: #c25aa8; --viz-neutral: #747b87;
+    --e1: 0 1px 2px rgb(0 0 0 / 0.4);
+    --e2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.5);
+    --e3: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 48px rgb(0 0 0 / 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ink: #f2f5fb; --body: #bec4d2; --faint: #a0a8b8;
+  --page: #090e1a; --panel: #101623; --sunken: #181e2b; --fill: #1b212f;
+  --line: #272e3c; --line-2: #39404f; --line-strong: #565e6e;
+  --brand: #a7c2ff; --brand-hover: #c9dcff; --brand-tint: #1a264b; --brand-border: #364983;
+  --success: #97d6a7; --success-bg: #112a19;
+  --warning: #eeb87e; --warning-bg: #362107;
+  --danger: #ffa498; --danger-bg: #3c1714;
+  --on-fill: #ffffff;
+  --viz-1: #5b7be0; --viz-2: #139a83; --viz-3: #8a6fe0; --viz-4: #d0662d; --viz-5: #c25aa8; --viz-neutral: #747b87;
+  --e1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --e2: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 24px rgb(0 0 0 / 0.5);
+  --e3: 0 0 0 1px rgb(255 255 255 / 0.08), 0 16px 48px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page); color: var(--body);
+  font-family: var(--sans); font-size: 14px; line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1200px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+}
+h1, h2, h3 { color: var(--ink); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 12px; line-height: 16px; }
+a { color: var(--brand); }
+:focus-visible { outline: none; box-shadow: var(--ring); border-radius: var(--r-xs); }
+
+/* Header */
+.head { display: grid; gap: 12px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
+.head h1 { font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.01em; }
+.head .lede { max-width: 68ch; font-size: 16px; line-height: 24px; color: var(--body); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 12px; line-height: 16px; color: var(--faint); }
+.meta b { font-weight: 500; color: var(--body); }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 8px; }
+.principle { border-top: 2px solid var(--brand); padding-top: 12px; }
+.principle h3 { font-size: 14px; line-height: 20px; font-weight: 600; }
+.principle p { margin-top: 4px; color: var(--body); }
+
+/* Shell */
+.shell { display: grid; grid-template-columns: 1fr; gap: 32px; margin-top: 32px; }
+.index { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.index a {
+  flex: none; padding: 6px 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm);
+  font-size: 14px; line-height: 20px; font-weight: 500; color: var(--body); text-decoration: none;
+  transition: border-color 150ms var(--ease-standard), color 150ms var(--ease-standard);
+}
+.index a:hover { border-color: var(--line-strong); color: var(--ink); }
+@media (min-width: 1024px) {
+  .shell { grid-template-columns: 200px minmax(0, 1fr); gap: 48px; }
+  .index { position: sticky; top: calc(24px + env(safe-area-inset-top, 0px)); align-self: start; flex-direction: column; gap: 2px; overflow: visible; }
+  .index a { border: 0; padding: 6px 12px; border-left: 2px solid transparent; border-radius: 0; }
+  .index a:hover { border-left-color: var(--line-strong); }
+  .index .grp { margin: 16px 12px 4px; }
+}
+.index .grp { display: none; }
+@media (min-width: 1024px) { .index .grp { display: block; } }
+
+/* Sections */
+main { min-width: 0; display: grid; gap: 56px; }
+section { scroll-margin-top: 24px; min-width: 0; }
+.sec-head { display: grid; gap: 8px; padding-bottom: 16px; }
+.sec-head h2 { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; }
+.sec-head p { max-width: 70ch; }
+.rule { font-size: 12px; line-height: 16px; color: var(--faint); }
+h3.sub { font-size: 16px; line-height: 24px; font-weight: 600; margin: 24px 0 8px; }
+
+/* Spec table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--faint); background: var(--sunken); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; }
+td .tok { color: var(--faint); }
+.name { color: var(--ink); font-weight: 500; white-space: nowrap; }
+
+/* Swatches */
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.sw { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--panel); }
+.sw i { display: block; height: 56px; border-bottom: 1px solid var(--line); }
+.sw div { padding: 8px 12px 12px; display: grid; gap: 2px; }
+.sw b { font-weight: 500; color: var(--ink); }
+.sw span { font-family: var(--mono); font-size: 12px; line-height: 16px; color: var(--faint); }
+
+/* Specimens */
+.bar { display: block; height: 12px; border-radius: var(--r-xs); background: var(--brand-tint); box-shadow: inset 0 0 0 1px var(--brand-border); }
+.box { display: inline-flex; align-items: center; padding: 0 12px; border: 1px solid var(--line-2); border-radius: var(--r-sm); background: var(--panel); color: var(--body); white-space: nowrap; }
+.chip-demo { width: 96px; height: 40px; border: 1px solid var(--line-2); background: var(--fill); }
+.line-demo { width: 100%; max-width: 280px; }
+.elev { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; padding: 24px; background: var(--sunken); border-radius: var(--r-md); }
+.elev > div { display: grid; gap: 8px; }
+.elev i { display: block; height: 72px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--line); }
+.elev b { font-weight: 500; color: var(--ink); }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn { height: 32px; padding: 0 12px; border-radius: var(--r-sm); border: 1px solid transparent; font: 500 14px/20px var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+.btn-primary { background: var(--brand); color: var(--on-fill); }
+:root[data-theme="dark"] .btn-primary { color: #0b1649; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn-primary { color: #0b1649; } }
+.btn-secondary { background: var(--panel); color: var(--brand); border-color: var(--brand-border); }
+.btn-outline { background: var(--panel); color: var(--ink); border-color: var(--line-2); box-shadow: var(--e1); }
+.btn-ghost { background: transparent; color: var(--body); }
+.btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+.icons { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; color: var(--body); }
+.status { display: inline-flex; align-items: center; gap: 8px; padding: 2px 8px; border-radius: var(--r-xs); font-size: 14px; line-height: 20px; }
+.status::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: currentColor; }
+.status span { color: var(--body); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.legend span { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); }
+.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 16px; }
+.chart { border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; background: var(--panel); min-width: 0; }
+.chart h4 { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.chart svg { width: 100%; height: auto; display: block; }
+.track { position: relative; height: 32px; width: 100%; max-width: 320px; border-radius: var(--r-sm); background: var(--fill); border: 0; cursor: pointer; padding: 0; }
+.track b { position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: var(--r-xs); background: var(--brand); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { border: 1px solid var(--line); border-radius: var(--r-md); padding: 16px; background: var(--panel); display: grid; gap: 8px; align-content: start; }
+.card h4 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.do { border-top: 2px solid var(--success); }
+.dont { border-top: 2px solid var(--danger); }
+.tile { height: 120px; display: grid; place-items: center; border-radius: var(--r-md); background: var(--sunken); }
+.paper { width: 72px; height: 96px; background: #ffffff; border: 1px solid var(--line-2); border-radius: var(--r-xs); box-shadow: var(--e1); }
+.glyph { width: 40px; height: 40px; border-radius: var(--r-md); background: var(--fill); display: grid; place-items: center; color: var(--body); }
+.avatar { display: grid; place-items: center; border-radius: 999px; background: var(--fill); color: var(--body); font-weight: 600; }
+
+/* Code block */
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding: 8px 8px 8px 16px; background: var(--sunken); border: 1px solid var(--line); border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; }
+.code-head span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--faint); }
+pre.code { margin: 0; padding: 16px; max-height: 480px; overflow: auto; border: 1px solid var(--line); border-radius: 0 0 var(--r-md) var(--r-md); background: var(--panel); color: var(--ink); font-family: var(--mono); font-size: 12px; line-height: 18px; white-space: pre; }
+.copied { color: var(--success); font-size: 12px; line-height: 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="head">
+    <p class="eyebrow">FinOps prototype · visual foundations</p>
+    <h1>FinOps Foundations</h1>
+    <p class="lede">The values every screen of the FinOps (AI Accountant) prototype is built from. Use this sheet as the starting point for any new variation: copy the tokens, keep the rules, change only what the variation is about.</p>
+    <div class="meta">
+      <span><b>Version</b> 9 Nov 2026</span>
+      <span><b>Source</b> AIA-2.0-Final-main · styles/system.css, globals.css, palette.css</span>
+      <span><b>Checks</b> npm run type:check · npm run foundations:check · tsc</span>
+    </div>
+    <div class="principles">
+      <div class="principle"><h3>A ledger, not a landing page</h3><p>Precise, quiet and dense. Accountants trust density and exact figures.</p></div>
+      <div class="principle"><h3>Depth from lines, not shadows</h3><p>Resting surfaces are flat. Shadows only for things that float.</p></div>
+      <div class="principle"><h3>Every hue has a job</h3><p>Ink plus one brand blue. Other colours mean status or a chart series.</p></div>
+      <div class="principle"><h3>Every value is a role</h3><p>No raw px, ms, hex or z-index in components. Missing role: add it to the system.</p></div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <nav class="index" aria-label="Sections">
+      <span class="grp eyebrow">Text and space</span>
+      <a href="#type">Typography</a>
+      <a href="#space">Spacing</a>
+      <a href="#sizing">Sizing</a>
+      <span class="grp eyebrow">Surface</span>
+      <a href="#colour">Colour</a>
+      <a href="#radius">Shape and radius</a>
+      <a href="#lines">Lines and borders</a>
+      <a href="#elevation">Elevation</a>
+      <span class="grp eyebrow">Content</span>
+      <a href="#icons">Iconography</a>
+      <a href="#imagery">Imagery</a>
+      <a href="#viz">Data visualisation</a>
+      <span class="grp eyebrow">Behaviour</span>
+      <a href="#motion">Motion</a>
+      <a href="#layers">Layers and opacity</a>
+      <span class="grp eyebrow">Use</span>
+      <a href="#anatomy">Page anatomy</a>
+      <a href="#hygiene">Hygiene</a>
+      <a href="#tokens">Tokens to copy</a>
+    </nav>
+
+    <main>
+      <!-- TYPOGRAPHY -->
+      <section id="type">
+        <div class="sec-head">
+          <h2>Typography</h2>
+          <p>IBM Plex Sans (variable) for the interface, IBM Plex Mono for IDs and codes, Source Serif 4 only for the AI assistant's written answers. Eight sizes on a 4px baseline, five weights with one job each. Pick a role by what the text is, never by the size that looks right.</p>
+          <p class="rule">Sizes 12 · 14 · 16 · 18 · 20 · 24 · 28 · 32. Nothing below 12px. Figures use tabular numerals.</p>
+        </div>
+        <h3 class="sub">Weights</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Weight</th><th>Specimen</th><th>Job</th></tr></thead>
+          <tbody>
+            <tr><td class="name">300 Light</td><td style="font-size:28px;line-height:36px;font-weight:300;color:var(--ink);letter-spacing:-0.01em">₹45,15,000</td><td>Large figures only (28px and up). The size carries the hierarchy, light keeps a row of KPIs calm.</td></tr>
+            <tr><td class="name">400 Regular</td><td style="font-size:20px;line-height:28px;font-weight:400;color:var(--ink)">Malhar Logistics</td><td>Running text, table cells, values in fields.</td></tr>
+            <tr><td class="name">500 Medium</td><td style="font-size:20px;line-height:28px;font-weight:500;color:var(--ink)">Malhar Logistics</td><td>Labels, controls, tabs, table headers, nav, the value that identifies a row.</td></tr>
+            <tr><td class="name">600 Semibold</td><td style="font-size:20px;line-height:28px;font-weight:600;color:var(--ink)">Malhar Logistics</td><td>Titles of sections, cards, sheets and dialogs. Totals.</td></tr>
+            <tr><td class="name">700 Bold</td><td style="font-size:20px;line-height:28px;font-weight:700;color:var(--ink)">Malhar Logistics</td><td>Display headings only, at most one per screen.</td></tr>
+          </tbody>
+        </table></div>
+        <h3 class="sub">Roles</h3>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Role</th><th>Specimen</th><th class="num">Size / LH</th><th class="num">Weight</th><th>Tracking</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="name">display<br><code class="tok">text-display</code></td><td style="font-size:32px;line-height:40px;font-weight:700;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap">Close September</td><td class="num">32 / 40</td><td class="num">700</td><td>−0.01em</td><td>Rare page-level heading</td></tr>
+            <tr><td class="name">h1<br><code class="tok">text-h1</code></td><td style="font-size:24px;line-height:32px;font-weight:600;letter-spacing:-0.01em;color:var(--ink);white-space:nowrap">GST Reconciliation</td><td class="num">24 / 32</td><td class="num">600</td><td>−0.01em</td><td>Page title (screen readers), big headings</td></tr>
+            <tr><td class="name">h2<br><code class="tok">text-h2</code></td><td style="font-size:20px;line-height:28px;font-weight:600;color:var(--ink);white-space:nowrap">Create vendor</td><td class="num">20 / 28</td><td class="num">600</td><td>0</td><td>Dialog titles</td></tr>
+            <tr><td class="name">h3<br><code class="tok">text-h3</code></td><td style="font-size:18px;line-height:24px;font-weight:600;color:var(--ink);white-space:nowrap">Allocate cost centre</td><td class="num">18 / 24</td><td class="num">600</td><td>0</td><td>Sheet, panel and empty-state titles</td></tr>
+            <tr><td class="name">title<br><code class="tok">text-title</code></td><td style="font-size:16px;line-height:24px;font-weight:600;color:var(--ink);white-space:nowrap">Revenue and expense</td><td class="num">16 / 24</td><td class="num">600</td><td>0</td><td>Card and section titles</td></tr>
+            <tr><td class="name">lead<br><code class="tok">text-lead</code></td><td style="font-size:16px;line-height:24px;font-weight:400;color:var(--ink)">Anvaya Foods · September 2026</td><td class="num">16 / 24</td><td class="num">400</td><td>0</td><td>Intro lines</td></tr>
+            <tr><td class="name">body<br><code class="tok">text-body</code></td><td style="font-size:14px;line-height:20px;color:var(--ink)">Freight rose by ₹26,00,000 in September.</td><td class="num">14 / 20</td><td class="num">400</td><td>0</td><td>Running text</td></tr>
+            <tr><td class="name">label<br><code class="tok">text-label</code></td><td style="font-size:14px;line-height:20px;font-weight:500;color:var(--ink)">Voucher date</td><td class="num">14 / 20</td><td class="num">500</td><td>0</td><td>Field labels, controls, tabs, table headers</td></tr>
+            <tr><td class="name">small<br><code class="tok">text-small</code></td><td style="font-size:14px;line-height:20px;color:var(--ink)">PUR/ML/AF/2627/08001</td><td class="num">14 / 20</td><td class="num">400</td><td>0</td><td>Table cells, dense text</td></tr>
+            <tr><td class="name">caption<br><code class="tok">text-caption</code></td><td style="font-size:12px;line-height:16px;color:var(--body)">13 Oct 2026 · 27d ago</td><td class="num">12 / 16</td><td class="num">400</td><td>0</td><td>Meta, helper text, chart labels</td></tr>
+            <tr><td class="name">overline<br><code class="tok">text-overline</code></td><td style="font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--faint)">ITC at risk</td><td class="num">12 / 16</td><td class="num">600</td><td>0.06em</td><td>Uppercase section labels only</td></tr>
+            <tr><td class="name">figure<br><code class="tok">fig text-figure</code></td><td style="font-size:28px;line-height:36px;font-weight:300;letter-spacing:-0.01em;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap">₹11,80,00,000</td><td class="num">28 / 36</td><td class="num">300</td><td>−0.01em</td><td>KPI and summary figures</td></tr>
+          </tbody>
+        </table></div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card do"><h4>Do</h4><ul><li>Let the role class carry weight and tracking.</li><li>Put paise in faint ink at the same size as the rupees.</li><li>Use Plex Mono for voucher numbers and GSTINs.</li></ul></div>
+          <div class="card dont"><h4>Don't</h4><ul><li>Add bold to a heading role, or to body text to fake a heading.</li><li>Write a raw size like <code>text-[15px]</code>.</li><li>Use 300 below 28px or 700 outside display.</li></ul></div>
+        </div>
+      </section>
+
+      <!-- SPACING -->
+      <section id="space">
+        <div class="sec-head">
+          <h2>Spacing</h2>
+          <p>An 8-point grid with 4 for fine-tuning. Inside is always tighter than outside: control padding is smaller than the gap between fields, which is smaller than card padding, then the gap between cards, then sections, then the page gutter.</p>
+          <p class="rule">Allowed steps: 2 (hairline nudge) · 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64. Arbitrary 1–3px nudges allowed; anything else off the grid fails the check.</p>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th class="num">Value</th><th>Scale</th><th>Role</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="num name">4</td><td><span class="bar" style="width:4px"></span></td><td><code>1</code></td><td>Icon to label inside a chip</td></tr>
+            <tr><td class="num name">8</td><td><span class="bar" style="width:8px"></span></td><td><code>gap-inline</code></td><td>Icon to label, items in a row, control padding (block)</td></tr>
+            <tr><td class="num name">12</td><td><span class="bar" style="width:12px"></span></td><td><code>gap-stack</code></td><td>Label to field, title to body, control padding (inline)</td></tr>
+            <tr><td class="num name">16</td><td><span class="bar" style="width:16px"></span></td><td><code>gap-field · p-card</code></td><td>Between fields, card padding, gap between cards</td></tr>
+            <tr><td class="num name">20</td><td><span class="bar" style="width:20px"></span></td><td><code>p-card-lg</code></td><td>Large card padding</td></tr>
+            <tr><td class="num name">24</td><td><span class="bar" style="width:24px"></span></td><td><code>p-section · px-page</code></td><td>Section padding, page gutter</td></tr>
+            <tr><td class="num name">32</td><td><span class="bar" style="width:32px"></span></td><td><code>section-gap</code></td><td>Between sections</td></tr>
+            <tr><td class="num name">48</td><td><span class="bar" style="width:48px"></span></td><td><code>12</code></td><td>Empty-state breathing room</td></tr>
+            <tr><td class="num name">64</td><td><span class="bar" style="width:64px"></span></td><td><code>16</code></td><td>Page-level top space on sparse pages</td></tr>
+          </tbody>
+        </table></div>
+        <p class="rule" style="margin-top:12px">Page pattern: tabs row → 16 → toolbar → 16 → content. Cards in one group share one gap (16). A card's title-to-body gap is smaller than its padding.</p>
+      </section>
+
+      <!-- SIZING -->
+      <section id="sizing">
+        <div class="sec-head">
+          <h2>Sizing</h2>
+          <p>Control heights sit on a 4px ladder and are chosen by where the control sits, never by its label. Tables use 56px rows and 44px headers in every module.</p>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th class="num">Height</th><th>Specimen</th><th>Class</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="num name">20</td><td><span class="box" style="height:20px;padding:0 6px;font-size:12px">⋯</span></td><td><code>h-control-xs</code></td><td>Icon buttons inside a table cell or chip, kbd hints</td></tr>
+            <tr><td class="num name">24</td><td><span class="box" style="height:24px;font-size:12px">Not synced</span></td><td><code>h-control-compact</code></td><td>Compact chips and count pills</td></tr>
+            <tr><td class="num name">28</td><td><span class="box" style="height:28px">Columns</span></td><td><code>h-control-sm</code></td><td>Toolbar icon buttons, controls in dense rows</td></tr>
+            <tr><td class="num name">32</td><td><span class="box" style="height:32px;font-weight:500;color:var(--ink)">Export MIS</span></td><td><code>h-control</code></td><td><b style="color:var(--ink);font-weight:500">Default:</b> buttons, inputs, selects, filter chips</td></tr>
+            <tr><td class="num name">36</td><td><span class="box" style="height:36px">Anvaya Foods</span></td><td><code>h-control-nav</code></td><td>Sidebar items, top-bar controls (Jump to, switcher, Sync)</td></tr>
+            <tr><td class="num name">38</td><td><span class="box" style="height:38px;min-width:160px">9 Nov 2026</span></td><td><code>h-control-field</code></td><td>Review and master form fields</td></tr>
+            <tr><td class="num name">40</td><td><span class="box" style="height:40px;font-weight:500;color:var(--ink)">Start reconciliation</span></td><td><code>h-control-lg</code></td><td>Primary actions on empty states, touch-sized controls</td></tr>
+          </tbody>
+        </table></div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card"><h4>Layout</h4><ul><li>Top bar 56</li><li>Sidebar 216, folded 64</li><li>Assistant panel 384–560</li><li>Reading width 720</li><li>Table row 56, header 44</li></ul></div>
+          <div class="card"><h4>Dialogs and sheets</h4><ul><li><code>max-w-dialog-sm</code> 480: confirmations, short forms</li><li><code>max-w-dialog-md</code> 640: forms, mapping, settings</li><li><code>max-w-dialog-lg</code> 960: tables, previews</li><li><code>max-w-dialog-xl</code> 1180: full workspaces</li><li><code>max-w-sheet</code> 440: side sheets</li></ul></div>
+          <div class="card"><h4>Breakpoints</h4><ul><li>sm 640 · md 768</li><li><b style="color:var(--ink);font-weight:500">lg 1024: operator minimum</b>; below it panels stack</li><li>xl 1280 · 2xl 1536</li><li>Design at 1440, check at 1280 and 390</li></ul></div>
+        </div>
+      </section>
+
+      <!-- COLOUR -->
+      <section id="colour">
+        <div class="sec-head">
+          <h2>Colour</h2>
+          <p>Ink Navy: ink plus one brand blue. Status colours mean only status and always come with a word or icon. Colours are semantic tokens; components never use raw hex. Swatches below follow the theme you are viewing.</p>
+          <p class="rule">Every reading pair meets WCAG AA. Red is only for errors and destructive actions.</p>
+        </div>
+        <h3 class="sub">Ink</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--ink)"></i><div><b>Ink</b><span>pi-ink · #1c222b</span></div></div>
+          <div class="sw"><i style="background:var(--body)"></i><div><b>Body</b><span>pi-body · #424853</span></div></div>
+          <div class="sw"><i style="background:var(--faint)"></i><div><b>Faint</b><span>pi-faint · #575e69</span></div></div>
+        </div>
+        <h3 class="sub">Brand</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--brand)"></i><div><b>Brand</b><span>pi-brand · #324ca8</span></div></div>
+          <div class="sw"><i style="background:var(--brand-hover)"></i><div><b>Brand hover</b><span>pi-brand-hover · #243989</span></div></div>
+          <div class="sw"><i style="background:var(--brand-tint)"></i><div><b>Brand tint</b><span>pi-brand-tint · #f1f7ff</span></div></div>
+          <div class="sw"><i style="background:var(--brand-border)"></i><div><b>Brand border</b><span>pi-brand-border · #c9dcff</span></div></div>
+        </div>
+        <h3 class="sub">Surfaces and lines</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--page)"></i><div><b>Page / panel</b><span>pi-page · #ffffff</span></div></div>
+          <div class="sw"><i style="background:var(--sunken)"></i><div><b>Sunken / fill</b><span>pi-sunken · #eff4fc</span></div></div>
+          <div class="sw"><i style="background:var(--line)"></i><div><b>Line subtle</b><span>pi-line · #e2e6ee</span></div></div>
+          <div class="sw"><i style="background:var(--line-2)"></i><div><b>Line default</b><span>pi-line-2 · #d0d4dc</span></div></div>
+          <div class="sw"><i style="background:var(--line-strong)"></i><div><b>Line emphasis</b><span>pi-line-strong · #9ea5b2</span></div></div>
+        </div>
+        <h3 class="sub">Status</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:var(--success)"></i><div><b>Success</b><span>#00692c on #effaf1</span></div></div>
+          <div class="sw"><i style="background:var(--warning)"></i><div><b>Warning</b><span>#864000 on #fff5ea</span></div></div>
+          <div class="sw"><i style="background:var(--danger)"></i><div><b>Danger</b><span>#a20611 on #fff1ef</span></div></div>
+        </div>
+        <div class="btns" style="margin-top:16px">
+          <span class="status" style="color:var(--success)"><span>Synced</span></span>
+          <span class="status" style="color:var(--warning)"><span>Needs review</span></span>
+          <span class="status" style="color:var(--danger)"><span>Sync failed</span></span>
+        </div>
+        <p class="rule" style="margin-top:8px">Statuses are dot-chips: the meaning lives in a 7px dot, the label stays in body ink. Dark mode is its own palette (lighter surfaces mean higher elevation, desaturated accents), not an inversion.</p>
+      </section>
+
+      <!-- RADIUS -->
+      <section id="radius">
+        <div class="sec-head">
+          <h2>Shape and radius</h2>
+          <p>One medium personality, anchored on 6px buttons. Radius follows nesting: a child is always smaller than its parent, so a 6px button sits in an 8px card in a 12px dialog.</p>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Step</th><th>Specimen</th><th class="num">Value</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="name">none</td><td><span class="chip-demo" style="display:block;border-radius:0"></span></td><td class="num">0</td><td>Table cells, edge-to-edge tables, docked drawers, the top bar</td></tr>
+            <tr><td class="name">xs <code class="tok">rounded-xs</code></td><td><span class="chip-demo" style="display:block;border-radius:4px"></span></td><td class="num">4</td><td>Checkboxes, badges, kbd hints, menu items, items 24px and under</td></tr>
+            <tr><td class="name">sm <code class="tok">rounded-sm</code></td><td><span class="chip-demo" style="display:block;border-radius:6px"></span></td><td class="num">6</td><td>Every button, input, select, filter chip, sidebar item</td></tr>
+            <tr><td class="name">md <code class="tok">rounded-md</code></td><td><span class="chip-demo" style="display:block;border-radius:8px"></span></td><td class="num">8</td><td>Menus, popovers, tooltips, toasts, cards, table frames</td></tr>
+            <tr><td class="name">lg <code class="tok">rounded-lg</code></td><td><span class="chip-demo" style="display:block;border-radius:12px"></span></td><td class="num">12</td><td>Dialogs only</td></tr>
+            <tr><td class="name">full <code class="tok">rounded-full</code></td><td><span class="chip-demo" style="display:block;border-radius:999px;width:40px"></span></td><td class="num">999</td><td>Avatars, dots, switches, status pills. 2px only for progress bars.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- LINES -->
+      <section id="lines">
+        <div class="sec-head">
+          <h2>Lines and borders</h2>
+          <p>Three weights and three tones. A border separates; it is never decoration. Inset edges mark selection, rings mark focus.</p>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Line</th><th>Specimen</th><th>Token</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Subtle · 1</td><td><span class="line-demo" style="display:block;border-top:1px solid var(--line)"></span></td><td><code>pi-line</code></td><td>Dividers inside a surface, table rules</td></tr>
+            <tr><td class="name">Default · 1</td><td><span class="line-demo" style="display:block;border-top:1px solid var(--line-2)"></span></td><td><code>pi-line-2</code></td><td>Control and card edges</td></tr>
+            <tr><td class="name">Emphasis · 1</td><td><span class="line-demo" style="display:block;border-top:1px solid var(--line-strong)"></span></td><td><code>pi-line-strong</code></td><td>Hover edge, strong separators</td></tr>
+            <tr><td class="name">Strong · 2</td><td><span class="line-demo" style="display:block;border-top:2px solid var(--brand)"></span></td><td><code>--border-strong</code></td><td>Active tab underline, selected card</td></tr>
+            <tr><td class="name">Indicator · 3</td><td><span class="line-demo" style="display:block;border-top:3px solid var(--brand)"></span></td><td><code>--border-indicator</code></td><td>Active row and nav rail</td></tr>
+            <tr><td class="name">Focus ring</td><td><span class="box" style="height:32px;border-color:var(--brand);box-shadow:var(--ring)">Focused field</span></td><td><code>shadow-focus</code></td><td>Every focusable control (3px brand tint)</td></tr>
+          </tbody>
+        </table></div>
+        <p class="rule" style="margin-top:12px">Tables: zebra or row rules, never both. Pick the quietest separator that works: space, then tone, then a hairline.</p>
+      </section>
+
+      <!-- ELEVATION -->
+      <section id="elevation">
+        <div class="sec-head">
+          <h2>Elevation</h2>
+          <p>Four levels. Resting surfaces are flat; a hairline does the work. In dark mode shadows deepen and every floating surface also gets a hairline, because dark shadows barely read.</p>
+        </div>
+        <div class="elev">
+          <div><i style="box-shadow:none"></i><b>Level 0 · shadow-e0</b><span>Page, cards, tables</span><code class="tok">none</code></div>
+          <div><i style="box-shadow:var(--e1)"></i><b>Level 1 · shadow-e1</b><span>Controls on a surface</span><code class="tok">0 1px 2px / 6%</code></div>
+          <div><i style="box-shadow:var(--e2)"></i><b>Level 2 · shadow-e2</b><span>Menus, popovers, toasts, tooltips</span><code class="tok">0 4px 16px 9% + 0 1px 3px 5%</code></div>
+          <div><i style="box-shadow:var(--e3)"></i><b>Level 3 · shadow-e3</b><span>Dialogs, sheets, command palette</span><code class="tok">0 12px 40px 12% + 0 2px 6px 6%</code></div>
+        </div>
+        <p class="rule" style="margin-top:12px">Shadow colour is the navy ink (rgb 17 25 50), never pure black, in light mode. Dialog backdrop: rgb(9 14 26 / 0.48) light, rgb(0 0 0 / 0.64) dark.</p>
+      </section>
+
+      <!-- ICONS -->
+      <section id="icons">
+        <div class="sec-head">
+          <h2>Iconography</h2>
+          <p>One family (the prototype's Lucide-derived set), one stroke weight, sizes on a 4px grid. Icons take the colour of the text beside them. The sparkle means only "the AI decided this value" and goes once a person edits the value.</p>
+          <p class="rule">Stroke 1.75 at every size, 2 at 12px. Icon-only buttons get an aria-label and a tooltip. No emoji, no hand-drawn icons.</p>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Size</th><th>Specimen</th><th>Class</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="name">xs · 12</td><td><span class="icons" data-size="12"></span></td><td><code>size-icon-xs</code></td><td>Inside 20px chips and kbd hints</td></tr>
+            <tr><td class="name">sm · 16</td><td><span class="icons" data-size="16"></span></td><td><code>size-icon-sm</code></td><td>Default: buttons, inputs, table actions, menus</td></tr>
+            <tr><td class="name">md · 20</td><td><span class="icons" data-size="20"></span></td><td><code>size-icon-md</code></td><td>Nav rail, glyph tiles, section headings</td></tr>
+            <tr><td class="name">lg · 24</td><td><span class="icons" data-size="24"></span></td><td><code>size-icon-lg</code></td><td>Page-level empty states, the logo mark</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- IMAGERY -->
+      <section id="imagery">
+        <div class="sec-head">
+          <h2>Imagery</h2>
+          <p>No stock photography, no decorative illustration, no gradients on surfaces. Images are content: the source document, glyph tiles for empty states, initials avatars and company marks.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="tile"><span class="paper"></span></div><h4>Document canvas</h4><p>The scanned bill is paper: white in both themes, a hairline and level 1. It never takes UI tokens.</p></div>
+          <div class="card"><div class="tile"><span class="glyph" data-glyph="inbox"></span></div><h4>Glyph tile</h4><p>20px icon in a 40px tile on the fill colour, radius md. One per empty state.</p></div>
+          <div class="card"><div class="tile"><span style="display:flex;gap:12px;align-items:center"><span class="avatar" style="width:24px;height:24px;font-size:12px">PR</span><span class="avatar" style="width:32px;height:32px;font-size:14px">SB</span></span></div><h4>Avatars and marks</h4><p>Initials on the fill colour, 24 or 32px, radius full. Company marks 20px in a 4px-radius tile.</p></div>
+        </div>
+      </section>
+
+      <!-- DATA VIZ -->
+      <section id="viz">
+        <div class="sec-head">
+          <h2>Data visualisation</h2>
+          <p>Brand blue first, then hues that are never status colours, in a fixed order that is never cycled. Validated for colour-blind separation in both themes. Grey is for comparison, estimates and "Other" only.</p>
+          <p class="rule">One y-axis per chart. 4px rounded data ends, square at the baseline. 2px gap between bars. 2px lines. Recessive grid. Past five series, fold into "Other". Scatter-type charts: two series at most.</p>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--viz-1)"></i>1 · Blue #4260c4</span>
+          <span><i style="background:var(--viz-2)"></i>2 · Teal #0f9b85</span>
+          <span><i style="background:var(--viz-3)"></i>3 · Violet #7a5ad6</span>
+          <span><i style="background:var(--viz-4)"></i>4 · Orange #d9692f</span>
+          <span><i style="background:var(--viz-5)"></i>5 · Magenta #b650a0</span>
+          <span><i style="background:var(--viz-neutral)"></i>Comparison #9ea5b2</span>
+        </div>
+        <div class="charts">
+          <div class="chart"><h4>Revenue and expense</h4><svg id="bars" viewBox="0 0 360 220" role="img" aria-label="Bar chart: revenue and expense, June to September"></svg></div>
+          <div class="chart"><h4>Cash forecast</h4><svg id="lines" viewBox="0 0 360 220" role="img" aria-label="Line chart: scheduled balance and estimate, June to September"></svg></div>
+        </div>
+        <p class="rule" style="margin-top:12px">Axes in Indian compact money: 0 · 20L · 1.5Cr. Chart text uses ink tokens, never the series colour. Sequential data: the blue ramp, light to dark. Diverging: blue ↔ orange around a neutral grey midpoint.</p>
+        <h4 style="margin-top:24px">Roles: pick the colour by the job it does (10 Nov 2026)</h4>
+        <p class="rule">Blue tokens point at the palette's <code>--color-blue-*</code> ramp, so a palette change carries every chart with it. Status colours and their tints (<code>--pi-success/-warning/-danger</code>, <code>-bg</code>, <code>-line</code>) are never chart fills; they belong to pills, deltas and alerts, always with a label.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Role</th><th>Light</th><th>Job</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td class="name"><code>--viz-highlight</code> / <code>--viz-context</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#4260c4;vertical-align:middle"></span> <span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#a7c2ff;vertical-align:middle"></span></td><td>One series: the mark in focus against the rest</td><td>Dashboard: the open month's bar</td></tr>
+            <tr><td class="name"><code>--viz-ord-1…5</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#7c9df9;vertical-align:middle"></span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#5778df;vertical-align:middle"></span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#4260c4;vertical-align:middle"></span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#324ca8;vertical-align:middle"></span><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#243989;vertical-align:middle"></span></td><td>Ordered buckets; darker = further along. Ordinal check passes (light end 2.61:1 light, 2.36:1 dark)</td><td>Receivables by age</td></tr>
+            <tr><td class="name"><code>--viz-favourable</code> / <code>--viz-adverse</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#4260c4;vertical-align:middle"></span> <span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#d9692f;vertical-align:middle"></span></td><td>Polarity: helped ↔ hurt, money in ↔ out. ΔE 32 normal, 25.8 colour-blind; sign also printed</td><td>Profit drivers, cash in and out</td></tr>
+            <tr><td class="name"><code>--viz-track</code></td><td><span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:#f2f3f7;border:1px solid #e4e6e9;vertical-align:middle"></span></td><td>The empty part of a bar or meter</td><td>Driver bars</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <!-- MOTION -->
+      <section id="motion">
+        <div class="sec-head">
+          <h2>Motion</h2>
+          <p>Precise and restrained, as a finance tool should be. Decelerate in, accelerate out, no overshoot. Exits run about 70% of the entrance. Only transform, opacity and colour animate; reduced-motion settings turn it off. Click a track to play it.</p>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Duration</th><th>Play</th><th>Class</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td class="name">fast · 100ms</td><td><button class="track" type="button" data-ms="100" aria-label="Play 100ms"><b></b></button></td><td><code>duration-fast</code></td><td>Press, toggle, checkbox, colour on hover</td></tr>
+            <tr><td class="name">base · 150ms</td><td><button class="track" type="button" data-ms="150" aria-label="Play 150ms"><b></b></button></td><td><code>duration-base</code></td><td>Hover fills, tooltips, focus rings</td></tr>
+            <tr><td class="name">moderate · 200ms</td><td><button class="track" type="button" data-ms="200" aria-label="Play 200ms"><b></b></button></td><td><code>duration-moderate</code></td><td>Menus, popovers, tabs, accordions</td></tr>
+            <tr><td class="name">slow · 250ms</td><td><button class="track" type="button" data-ms="250" aria-label="Play 250ms"><b></b></button></td><td><code>duration-slow</code></td><td>Dialogs, sheets and panels entering</td></tr>
+            <tr><td class="name">slower · 400ms</td><td><button class="track" type="button" data-ms="400" aria-label="Play 400ms"><b></b></button></td><td><code>duration-slower</code></td><td>The longest UI move; page-level reveals</td></tr>
+          </tbody>
+        </table></div>
+        <div class="grid-2" style="margin-top:16px">
+          <div class="card"><h4>Curves</h4><ul><li>Standard <code>cubic-bezier(0.2, 0, 0, 1)</code>: moves on screen, colour</li><li>Enter <code>cubic-bezier(0, 0, 0.2, 1)</code>: arriving</li><li>Exit <code>cubic-bezier(0.4, 0, 1, 1)</code>: leaving</li><li>Linear: loops and progress only (1600ms)</li></ul></div>
+          <div class="card"><h4>Buttons</h4><div class="btns"><button class="btn btn-primary" type="button">Approve &amp; Next</button><button class="btn btn-secondary" type="button">Run checks</button><button class="btn btn-outline" type="button">Cancel</button><button class="btn btn-ghost" type="button">Dismiss</button><button class="btn btn-primary" type="button" disabled>Disabled</button></div><p class="rule">One primary per section. Secondary is brand outline, outline is neutral (Cancel, Back), ghost has no box.</p></div>
+        </div>
+      </section>
+
+      <!-- LAYERS -->
+      <section id="layers">
+        <div class="sec-head">
+          <h2>Layers and opacity</h2>
+          <p>Stacking is named, never a raw number. Opacity has three values.</p>
+        </div>
+        <div class="grid-2">
+          <div class="table-wrap"><table>
+            <thead><tr><th>Layer</th><th class="num">z</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td class="name">base</td><td class="num">1</td><td>A cell over its neighbour</td></tr>
+              <tr><td class="name">sticky</td><td class="num">10</td><td>Sticky table headers</td></tr>
+              <tr><td class="name">nav</td><td class="num">20</td><td>Top bar, rail</td></tr>
+              <tr><td class="name">floating</td><td class="num">30</td><td>Bulk bar, floating buttons</td></tr>
+              <tr><td class="name">panel</td><td class="num">40</td><td>Docked assistant panel</td></tr>
+              <tr><td class="name">modal</td><td class="num">50</td><td>Dialogs, sheets</td></tr>
+              <tr><td class="name">popover</td><td class="num">60</td><td>Menus over dialogs</td></tr>
+              <tr><td class="name">toast</td><td class="num">70</td><td>Toasts</td></tr>
+              <tr><td class="name">spotlight</td><td class="num">80</td><td>Guided tour</td></tr>
+              <tr><td class="name">tooltip</td><td class="num">90</td><td>Tooltips</td></tr>
+              <tr><td class="name">top</td><td class="num">1000</td><td>Above the AP/AR form engines</td></tr>
+            </tbody>
+          </table></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Opacity</th><th class="num">Value</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td class="name">disabled</td><td class="num">0.4</td><td>Every disabled control</td></tr>
+              <tr><td class="name">muted</td><td class="num">0.6</td><td>De-emphasised glyphs</td></tr>
+              <tr><td class="name">busy</td><td class="num">0.7</td><td>A control while its action runs</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- HYGIENE -->
+      <section id="anatomy">
+        <div class="sec-head">
+          <h2>Page anatomy</h2>
+          <p>Every module page is built in this order, top to bottom. A part a page does not need is left out; the order never changes.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h4>The six parts</h4><ul><li><b>1 Trail</b> in the top bar names the page; the page draws no visible title</li><li><b>2 Header row</b>: an optional one-line summary on the left, the page's one primary action on the right</li><li><b>3 Tabs</b> with counts, when the page has views</li><li><b>4 Toolbar</b>: page filter, filter chips, Columns</li><li><b>5 Summary strip</b>, optional: KPI cards or an overview, always under the toolbar</li><li><b>6 Content</b>: the table or list, with the pager fixed below</li></ul></div>
+          <div class="card"><h4>Rules that go with it</h4><ul><li>One primary per page: Upload for files, Add for a master, Create for a voucher, Run for a job</li><li>Sentence case for tabs, columns, buttons and labels; capitals only in the overline style</li><li>Brand tint means selected; a card that needs attention shows a status dot</li><li>One definition per count: a badge and its page use the same query, and a tab says what its count covers</li><li>Amounts: full Indian grouping with faint paise in tables and forms, compact in headlines, never ungrouped</li><li>One empty-value mark: a faint en dash</li><li>Toasts top-right under the top bar, 5 seconds, never over a form</li><li>Designed for 1024px and wider; below it a line says so. Under 700px the rail is a drawer and Inbox, Purchases, Sales and Journals show card rows (number, party, amount, status)</li><li>A reading list (Notifications) is capped at 800px and starts on the page gutter</li></ul></div>
+        </div>
+      </section>
+
+      <section id="hygiene">
+        <div class="sec-head">
+          <h2>Hygiene</h2>
+          <p>Rules that keep a variation on the system. Two scripts enforce them; run both, plus <code>tsc</code>, before showing a screen.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h4>npm run type:check</h4><ul><li>Only the twelve type roles; no <code>text-[Npx]</code>, no Tailwind <code>text-xs…</code></li><li>Weights come from the role</li><li>No inline <code>fontSize</code></li><li>CSS sizes use <code>var(--type-*)</code></li></ul></div>
+          <div class="card"><h4>npm run foundations:check</h4><ul><li>No raw palette classes or hex outside token definitions</li><li>No half steps or off-grid arbitrary spacing</li><li>No arbitrary radius, shadow, motion, layer or tracking</li><li>Dialog widths from the ladder; icons 12/16/20/24</li></ul></div>
+          <div class="card"><h4>Exceptions</h4><ul><li>A measured value (tree indent, caret clearance) carries <code>foundations-exempt</code> or <code>type-exempt</code> with the reason, on the same line</li><li>The paper document is skipped: small print there is content</li><li>Loops over 700ms keep their own time</li></ul></div>
+          <div class="card"><h4>Starting a new variation</h4><ul><li>Copy <code>styles/system.css</code>, <code>palette.css</code>, <code>foundations.css</code>, <code>tailwind.config.ts</code>, <code>lib/viz.ts</code> and both check scripts</li><li>Change tokens, never components, to restyle</li><li>Tailwind config changes need a dev-server restart</li><li>Check light, dark, 1440, 1280 and 390</li></ul></div>
+        </div>
+      </section>
+
+      <!-- TOKENS -->
+      <section id="tokens">
+        <div class="sec-head">
+          <h2>Tokens to copy</h2>
+          <p>The light-theme role tokens as plain CSS custom properties, for a variation that doesn't use the prototype's files. Dark values are in the colour, elevation and viz sections above.</p>
+        </div>
+        <div class="code-head"><span>tokens.css</span><span style="display:flex;align-items:center;gap:12px"><span class="copied" id="copied" hidden>Copied</span><button class="btn btn-outline" type="button" id="copy">Copy tokens</button></span></div>
+        <pre class="code" id="tokens-code">:root {
+  /* Type: IBM Plex Sans (UI), IBM Plex Mono (IDs), Source Serif 4 (assistant answers) */
+  --type-display: 32px; --type-display-lh: 40px;  /* 700, -0.01em */
+  --type-h1: 24px;      --type-h1-lh: 32px;       /* 600, -0.01em */
+  --type-h2: 20px;      --type-h2-lh: 28px;       /* 600 */
+  --type-h3: 18px;      --type-h3-lh: 24px;       /* 600 */
+  --type-title: 16px;   --type-title-lh: 24px;    /* 600 */
+  --type-lead: 16px;    --type-lead-lh: 24px;     /* 400 */
+  --type-body: 14px;    --type-body-lh: 20px;     /* 400 */
+  --type-label: 14px;   --type-label-lh: 20px;    /* 500 */
+  --type-small: 14px;   --type-small-lh: 20px;    /* 400 */
+  --type-caption: 12px; --type-caption-lh: 16px;  /* 400 */
+  --type-overline: 12px; --type-overline-lh: 16px; /* 600, caps 0.06em */
+  --type-figure: 28px;  --type-figure-lh: 36px;   /* 300, -0.01em, tabular */
+  --weight-light: 300; --weight-regular: 400; --weight-medium: 500;
+  --weight-semibold: 600; --weight-bold: 700;
+  --tracking-normal: 0; --tracking-tight: -0.01em; --tracking-caps: 0.06em;
+
+  /* Spacing: 8-point grid, 4 for fine-tuning */
+  --gap-inline: 8px; --gap-stack: 12px; --gap-field: 16px;
+  --pad-card: 16px; --pad-card-lg: 20px; --pad-section: 24px;
+  --gap-section: 32px; --inset-page: 24px;
+
+  /* Sizing */
+  --control-xs: 20px; --control-compact: 24px; --control-sm: 28px;
+  --control-md: 32px; --control-nav: 36px; --control-field: 38px; --control-lg: 40px;
+  --row: 56px; --row-header: 44px;
+  --layout-topbar: 56px; --layout-sidebar: 216px; --layout-sidebar-folded: 64px;
+  --layout-panel: 384px; --layout-panel-max: 560px; --layout-reading: 720px;
+  --dialog-sm: 480px; --dialog-md: 640px; --dialog-lg: 960px; --dialog-xl: 1180px;
+  --sheet-width: 440px;
+
+  /* Colour: Ink Navy (light) */
+  --pi-ink: #1c222b; --pi-body: #424853; --pi-faint: #575e69;
+  --pi-brand: #324ca8; --pi-brand-hover: #243989; --pi-brand-tint: #f1f7ff; --pi-brand-border: #c9dcff;
+  --pi-page: #ffffff; --pi-surface-panel: #ffffff; --pi-sunken: #eff4fc; --pi-fill: #eff4fc;
+  --pi-line: #e2e6ee; --pi-line-2: #d0d4dc; --pi-line-strong: #9ea5b2;
+  --pi-success: #00692c; --pi-success-bg: #effaf1;
+  --pi-warning: #864000; --pi-warning-bg: #fff5ea;
+  --pi-danger: #a20611;  --pi-danger-bg: #fff1ef;
+  --scrim: rgb(9 14 26 / 0.48); --on-fill: #ffffff;
+
+  /* Radius */
+  --radius-xs: 4px; --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+
+  /* Lines */
+  --border-hairline: 1px; --border-strong: 2px; --border-indicator: 3px;
+
+  /* Elevation */
+  --shadow-rgb: 17 25 50;
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.06);
+  --elevation-2: 0 4px 16px rgb(var(--shadow-rgb) / 0.09), 0 1px 3px rgb(var(--shadow-rgb) / 0.05);
+  --elevation-3: 0 12px 40px rgb(var(--shadow-rgb) / 0.12), 0 2px 6px rgb(var(--shadow-rgb) / 0.06);
+  --ring-focus: 0 0 0 3px var(--pi-brand-tint);
+
+  /* Layers */
+  --layer-base: 1; --layer-sticky: 10; --layer-nav: 20; --layer-floating: 30;
+  --layer-panel: 40; --layer-modal: 50; --layer-popover: 60; --layer-toast: 70;
+  --layer-spotlight: 80; --layer-tooltip: 90; --layer-top: 1000;
+
+  /* Motion */
+  --duration-fast: 100ms; --duration-base: 150ms; --duration-moderate: 200ms;
+  --duration-slow: 250ms; --duration-slower: 400ms; --duration-loop: 1600ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Icons and opacity */
+  --icon-xs: 12px; --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px; --icon-stroke: 1.75;
+  --opacity-disabled: 0.4; --opacity-muted: 0.6; --opacity-busy: 0.7;
+
+  /* Data viz */
+  --viz-1: #4260c4; --viz-2: #0f9b85; --viz-3: #7a5ad6; --viz-4: #d9692f; --viz-5: #b650a0;
+  --viz-neutral: #9ea5b2;
+}</pre>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.454.0/dist/umd/lucide.min.js"></script>
+<script>
+(function () {
+  // Icons: one family, stroke 1.75 (2 at 12px)
+  var names = ["inbox", "file-text", "upload", "search", "check", "sparkles"];
+  document.querySelectorAll(".icons").forEach(function (el) {
+    var s = el.getAttribute("data-size");
+    el.innerHTML = names.map(function (n) {
+      return '<i data-lucide="' + n + '" width="' + s + '" height="' + s + '" stroke-width="' + (s === "12" ? 2 : 1.75) + '"></i>';
+    }).join("");
+  });
+  document.querySelectorAll("[data-glyph]").forEach(function (el) {
+    el.innerHTML = '<i data-lucide="' + el.getAttribute("data-glyph") + '" width="20" height="20" stroke-width="1.75"></i>';
+  });
+  if (window.lucide) window.lucide.createIcons();
+
+  // Charts, drawn to one scale. Values in rupees; axis 0–80L.
+  var data = [
+    { m: "Jun", a: 42, b: 31, est: 30 },
+    { m: "Jul", a: 51, b: 36, est: 35 },
+    { m: "Aug", a: 48, b: 39, est: 38 },
+    { m: "Sep", a: 62, b: 41, est: 42 }
+  ];
+  var W = 360, H = 220, L = 44, R = 12, T = 12, B = 32, max = 80;
+  var y = function (v) { return T + (H - T - B) * (1 - v / max); };
+  var ns = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, text) {
+    var e = document.createElementNS(ns, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text) e.textContent = text;
+    return e;
+  }
+  function axes(svg, xs) {
+    [0, 20, 40, 60, 80].forEach(function (v) {
+      svg.appendChild(el("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: L - 8, y: y(v) + 4, "text-anchor": "end", fill: "var(--faint)", "font-size": 12, "font-family": "var(--sans)" }, v === 0 ? "0" : v + "L"));
+    });
+    svg.appendChild(el("line", { x1: L, x2: W - R, y1: y(0), y2: y(0), stroke: "var(--line-strong)", "stroke-width": 1 }));
+    xs.forEach(function (x, i) {
+      svg.appendChild(el("text", { x: x, y: H - 10, "text-anchor": "middle", fill: "var(--faint)", "font-size": 12, "font-family": "var(--sans)" }, data[i].m));
+    });
+  }
+  // Bars: 4px rounded data end, square baseline, 2px gap
+  var bars = document.getElementById("bars");
+  var band = (W - L - R) / data.length, bw = 22;
+  var centers = data.map(function (_, i) { return L + band * i + band / 2; });
+  axes(bars, centers);
+  function bar(x, v, fill) {
+    var top = y(v), h = y(0) - top, r = 4;
+    var d = "M" + x + "," + y(0) + " V" + (top + r) + " Q" + x + "," + top + " " + (x + r) + "," + top +
+            " H" + (x + bw - r) + " Q" + (x + bw) + "," + top + " " + (x + bw) + "," + (top + r) + " V" + y(0) + " Z";
+    var p = el("path", { d: d, fill: fill });
+    p.appendChild(el("title", {}, "₹" + v + "L"));
+    bars.appendChild(p);
+  }
+  data.forEach(function (d, i) {
+    bar(centers[i] - bw - 1, d.a, "var(--viz-1)");
+    bar(centers[i] + 1, d.b, "var(--viz-2)");
+  });
+  // Lines: 2px, estimate dashed in the comparison grey
+  var lines = document.getElementById("lines");
+  var xs = data.map(function (_, i) { return L + 8 + i * ((W - L - R - 16) / (data.length - 1)); });
+  axes(lines, xs);
+  function path(key, stroke, dash) {
+    var d = data.map(function (p, i) { return (i ? "L" : "M") + xs[i] + "," + y(p[key]); }).join(" ");
+    var a = { d: d, fill: "none", stroke: stroke, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" };
+    if (dash) a["stroke-dasharray"] = "4 4";
+    lines.appendChild(el("path", a));
+  }
+  path("a", "var(--viz-1)");
+  path("est", "var(--viz-neutral)", true);
+  var last = data.length - 1;
+  lines.appendChild(el("circle", { cx: xs[last], cy: y(data[last].a), r: 4, fill: "var(--viz-1)", stroke: "var(--panel)", "stroke-width": 2 }));
+
+  // Motion tracks
+  document.querySelectorAll(".track").forEach(function (t) {
+    var b = t.querySelector("b");
+    b.style.transition = "transform " + t.getAttribute("data-ms") + "ms var(--ease-standard)";
+    t.addEventListener("click", function () {
+      var on = t.classList.toggle("on");
+      b.style.transform = on ? "translateX(" + (t.clientWidth - 32) + "px)" : "none";
+    });
+  });
+
+  // Copy tokens
+  var btn = document.getElementById("copy"), msg = document.getElementById("copied"), code = document.getElementById("tokens-code");
+  btn.addEventListener("click", function () {
+    var text = code.textContent;
+    function selectIt() {
+      var r = document.createRange(); r.selectNodeContents(code);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      msg.textContent = "Selected: press Ctrl/⌘ C"; msg.hidden = false;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        msg.textContent = "Copied"; msg.hidden = false;
+        setTimeout(function () { msg.hidden = true; }, 2000);
+      }, selectIt);
+    } else { selectIt(); }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIA UI Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Tokens mirror the prototype's foundations (Ink Navy, Plex, 4/8 spacing, radius 4/6/8/12). */
+:root {
+  --ink: #1b1f27; --body: #4a5160; --faint: #7a818e; --line: #e4e6e9; --fill: #f2f3f7; --head: #f8fafd;
+  --surface: #ffffff; --page: #ffffff; --brand: #324ca8; --brand-tint: #f1f7ff; --brand-border: #c9dcff;
+  --good: #00692c; --good-bg: #effaf1; --warn: #864000; --warn-bg: #fff5ea; --bad: #a20611; --bad-bg: #fff1ef;
+  --r-sm: 6px; --r-md: 8px; --r-lg: 12px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  --sans: "IBM Plex Sans", -apple-system, "Segoe UI", sans-serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --ink: #eef0f4; --body: #b6bcc8; --faint: #8a91a0; --line: #2a2e37; --fill: #1e222a; --head: #0f131b;
+  --surface: #12161e; --page: #0b0e16; --brand: #a7c2ff; --brand-tint: #1a264b; --brand-border: #364983;
+  --good: #97d6a7; --good-bg: #112a19; --warn: #eeb87e; --warn-bg: #362107; --bad: #ffa498; --bad-bg: #3c1714; --shadow: none;
+} }
+:root[data-theme="dark"] {
+  --ink: #eef0f4; --body: #b6bcc8; --faint: #8a91a0; --line: #2a2e37; --fill: #1e222a; --head: #0f131b;
+  --surface: #12161e; --page: #0b0e16; --brand: #a7c2ff; --brand-tint: #1a264b; --brand-border: #364983;
+  --good: #97d6a7; --good-bg: #112a19; --warn: #eeb87e; --warn-bg: #362107; --bad: #ffa498; --bad-bg: #3c1714; --shadow: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--page); color: var(--body); font: 400 15px/1.6 var(--sans); }
+a { color: var(--brand); }
+.wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 48px; max-width: 1240px; margin: 0 auto; padding: 48px 24px 96px; }
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+nav.toc p { margin: 0 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+nav.toc a { display: block; padding: 6px 12px; border-left: 2px solid var(--line); color: var(--body); text-decoration: none; }
+nav.toc a:hover { color: var(--ink); border-color: var(--faint); }
+nav.toc a.on { color: var(--brand); border-color: var(--brand); font-weight: 500; }
+.theme { margin-top: 24px; display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: var(--r-sm); }
+.theme button { height: 28px; padding: 0 12px; border: 0; border-radius: 4px; background: none; color: var(--body); font: 500 13px var(--sans); cursor: pointer; }
+.theme button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+header.cover { padding-bottom: 32px; margin-bottom: 40px; border-bottom: 1px solid var(--line); }
+.over { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--brand); }
+h1 { margin: 8px 0 8px; font-size: 40px; line-height: 1.15; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+.sub { margin: 0; font-size: 18px; color: var(--body); }
+.meta { margin-top: 16px; font-size: 13px; color: var(--faint); }
+section { margin-bottom: 64px; }
+h2 { margin: 0 0 16px; font-size: 26px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+h3 { margin: 32px 0 12px; font-size: 18px; font-weight: 600; color: var(--ink); }
+.lede { max-width: 72ch; font-size: 17px; line-height: 1.65; color: var(--ink); }
+p { max-width: 72ch; }
+.card { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow); }
+.scores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.score { padding: 16px 20px; }
+.score-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.score-top b { color: var(--ink); font-weight: 600; }
+.score-top span { font-weight: 600; white-space: nowrap; }
+.track { height: 8px; margin: 10px 0 8px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 999px; }
+.good { color: var(--good); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+.track i.good { background: var(--good); } .track i.warn { background: var(--warn); } .track i.bad { background: var(--bad); }
+.score small { font-size: 13px; color: var(--body); }
+ol.retain { list-style: none; counter-reset: r; margin: 0; padding: 0; display: grid; gap: 12px; }
+ol.retain li { counter-increment: r; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; padding: 16px 20px; }
+ol.retain li::before { content: counter(r, decimal-leading-zero); font: 600 15px var(--mono); color: var(--brand); padding-top: 2px; }
+ol.retain b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+ul.works { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+.filters button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--body); font: 500 13px var(--sans); cursor: pointer; }
+.filters button[aria-pressed="true"] { border-color: var(--brand-border); background: var(--brand-tint); color: var(--brand); }
+.finding { display: grid; grid-template-columns: 88px minmax(0, 1fr); margin-bottom: 12px; overflow: hidden; }
+.finding .sev { padding: 16px; font-weight: 600; }
+.finding .sev b { display: block; font: 600 18px var(--mono); }
+.finding .sev small { font-size: 12px; }
+.sev.High { background: var(--bad-bg); color: var(--bad); } .sev.Medium { background: var(--warn-bg); color: var(--warn); } .sev.Low { background: var(--fill); color: var(--body); }
+.finding .body { padding: 16px 20px; }
+.finding h4 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--ink); }
+.finding .where { margin: 0 0 12px; font-size: 13px; color: var(--faint); }
+.finding dl { margin: 0; display: grid; gap: 8px; }
+.finding dt { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
+.finding dd { margin: 0; }
+.finding dd.rec { color: var(--ink); }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.shot { overflow: hidden; }
+.shot button { display: block; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--head); cursor: zoom-in; }
+.shot img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: top left; }
+.shot div { padding: 12px 16px 16px; }
+.shot b { color: var(--ink); font-weight: 600; }
+.shot p { margin: 4px 0 0; font-size: 14px; }
+.ref { font: 500 12px var(--mono); color: var(--brand); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 10px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-weight: 600; color: var(--ink); background: var(--head); }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.pill.Pass { background: var(--good-bg); color: var(--good); } .pill.Fail { background: var(--bad-bg); color: var(--bad); } .pill.Note { background: var(--fill); color: var(--body); }
+.phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.phase { padding: 16px 20px; }
+.phase h3 { margin: 0 0 8px; font-size: 16px; }
+.phase ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+dialog { max-width: min(1240px, 94vw); padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+dialog::backdrop { background: rgba(11, 14, 22, .6); }
+dialog img { display: block; max-width: 100%; max-height: 82vh; }
+dialog form { display: flex; justify-content: space-between; align-items: center; padding: 8px 8px 8px 16px; border-top: 1px solid var(--line); color: var(--ink); font-weight: 500; }
+dialog button { height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: 500 13px var(--sans); cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 32px 16px 64px; }
+  nav.toc { position: static; }
+  nav.toc .links { display: flex; flex-wrap: wrap; gap: 4px; }
+  nav.toc a { border-left: 0; border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px 10px; }
+  .scores, .shots, .phases { grid-template-columns: minmax(0, 1fr); }
+  h1 { font-size: 30px; }
+  .tablewrap { overflow-x: auto; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="toc" aria-label="Contents">
+    <p>Contents</p>
+    <div class="links">
+      <a href="#summary">1 · Summary</a><a href="#retain">2 · Retain at all costs</a><a href="#works">3 · What works</a>
+      <a href="#findings">4 · Rework and change</a><a href="#screens">5 · Screen by screen</a><a href="#a11y">6 · Accessibility</a>
+      <a href="#consistency">7 · Consistency</a><a href="#roadmap">8 · Priorities</a><a href="#method">9 · Method</a>
+    </div>
+    <div class="theme" role="group" aria-label="Theme">
+      <button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button><button type="button" data-t="auto">Auto</button>
+    </div>
+  </nav>
+  <main>
+    <header class="cover">
+      <p class="over">UI audit</p>
+      <h1>AIA 2.0 Final: UI audit</h1>
+      <p class="sub">What works, what to retain, what to rework, what to change</p>
+      <p class="meta">10 November 2026 · 20 findings (7 high, 9 medium, 4 low) · Word version: <a href="AIA-2.0-UI-Audit-2026-11-10.docx">AIA-2.0-UI-Audit-2026-11-10.docx</a></p>
+      <p class="meta" style="color:var(--ink)">All 20 findings were addressed on 10 November 2026. The status under each finding says what changed. The scorecard and the screenshots show the prototype as audited, before the fixes.</p>
+    </header>
+
+    <section id="summary">
+      <h2>1. Summary</h2>
+      <p class="lede">The prototype is strong where it matters most: reviewing a document beside its form, and AI that shows its evidence in rupees and dates. The type system and token foundations are disciplined and enforced by a check. What holds it back is not any single screen but the seams between screens: each module invents its own page header, the same visual (a tinted card) means different things, counts disagree, casing and button verbs drift, and the layout stops working below tablet width. Fix the shared page anatomy and the definitions, and the whole product will read as one tool.</p>
+      <h3>Scope</h3><p>AI Accountant (AIA 2.0 Final), the browser-only Next.js prototype at localhost:3006, reviewed as it stands after the 10 Nov 2026 passes (software-company dataset, dashboard rebuild, totals strip, overlap fixes). Light mode at 1440 × 900 is the baseline; dark mode and a 390 px phone width were also checked.</p>
+      <h3>Scorecard</h3>
+      <div class="scores">
+        <div class="card score"><div class="score-top"><b>Core workflow (review, approve)</b><span class="good">4.5 / 5</span></div><div class="track" role="img" aria-label="4.5 out of 5"><i class="good" style="width:90%"></i></div><small>Document beside form, field highlighting, prev/next, Approve &amp; Next</small></div>
+        <div class="card score"><div class="score-top"><b>AI transparency and trust</b><span class="good">4.5 / 5</span></div><div class="track" role="img" aria-label="4.5 out of 5"><i class="good" style="width:90%"></i></div><small>Every AI claim carries a rupee figure, a reason and an action</small></div>
+        <div class="card score"><div class="score-top"><b>Typography</b><span class="good">4.5 / 5</span></div><div class="track" role="img" aria-label="4.5 out of 5"><i class="good" style="width:90%"></i></div><small>One family, three UI sizes, figures handled well</small></div>
+        <div class="card score"><div class="score-top"><b>Colour discipline</b><span class="good">4 / 5</span></div><div class="track" role="img" aria-label="4 out of 5"><i class="good" style="width:80%"></i></div><small>Brand blue for actions only; status colours for state; chart roles defined</small></div>
+        <div class="card score"><div class="score-top"><b>Data visualisation</b><span class="good">4 / 5</span></div><div class="track" role="img" aria-label="4 out of 5"><i class="good" style="width:80%"></i></div><small>Forms fixed on 10 Nov; GST bar is the one busy chart</small></div>
+        <div class="card score"><div class="score-top"><b>Cross-module consistency</b><span class="bad">2.5 / 5</span></div><div class="track" role="img" aria-label="2.5 out of 5"><i class="bad" style="width:50%"></i></div><small>Page headers, KPI cards, casing and CTAs differ by module</small></div>
+        <div class="card score"><div class="score-top"><b>Accessibility</b><span class="warn">3 / 5</span></div><div class="track" role="img" aria-label="3 out of 5"><i class="warn" style="width:60%"></i></div><small>Contrast passes; many controls under 24 px</small></div>
+        <div class="card score"><div class="score-top"><b>Responsive behaviour</b><span class="bad">2 / 5</span></div><div class="track" role="img" aria-label="2 out of 5"><i class="bad" style="width:40%"></i></div><small>Rail, tables and dashboard tiles do not adapt to phone width</small></div>
+      </div>
+    </section>
+
+    <section id="retain">
+      <h2>2. Retain at all costs</h2>
+      <p>These are the parts that make the product work. Any redesign must keep them; judge changes elsewhere against them.</p>
+      <ol class="retain">
+        <li class="card"><div><b>Document beside the form, with field source highlighting</b>The core differentiator. The accountant judges a bill against the paper without switching context; boxes on the document trace every extracted value. Never trade this for a card-based or summary-first review.</div></li>
+        <li class="card"><div><b>Evidence-first AI</b>Neo's “Needs you” items, the compliance checks and the GST summary state the rupee impact, the rule and the deadline (“Solar PV modules, HSN 8541: charged 18%; expected 5%. Difference ₹40,00,000 × 13% = ₹5,20,000”) and offer a drafted remedy. This is what makes the AI trustworthy to an accountant.</div></li>
+        <li class="card"><div><b>The typography system</b>IBM Plex Sans as the one family, a three-step UI scale (12 / 14 / 16 px) with larger sizes reserved for figures and page titles, Plex Mono for voucher numbers, tabular figures in tables with faint paise. Measured: no screen uses more than six sizes or three weights.</div></li>
+        <li class="card"><div><b>Token foundations and the foundations check</b>Every value traces to a role, and npm run foundations:check enforces it. Named layers, chart colour roles and the Ink Navy palette are documented in docs/foundations-reference.html. This is why fixes stay fixed.</div></li>
+        <li class="card"><div><b>Restrained colour</b>Brand blue only for actions and the current location; status colours only for state, always with a label. Text contrast passed on every screen measured.</div></li>
+        <li class="card"><div><b>Neo docked, not a chatbot</b>A Today brief with ranked items and suggested prompts, docked beside the work. It reads as a colleague in the product, not a widget on top of it.</div></li>
+        <li class="card"><div><b>One table language</b>Tabs with counts, a filter row, a column chooser, sticky headers and pagination look and behave the same in Inbox, Purchases, Sales, Banking, Stock and the Chart of accounts.</div></li>
+        <li class="card"><div><b>Compliance checks as a work list</b>Each check is one card: the problem, the party, the arithmetic, the rupee impact, and three actions in a fixed order (view, draft the fix, dismiss).</div></li>
+        <li class="card"><div><b>GST reconciliation summary</b>Matched ratio, ITC at risk in rupees, and a 2B-versus-books table with a tax-gap column: the right answer to the accountant's first three questions.</div></li>
+        <li class="card"><div><b>The realistic dataset</b>Fictional software companies with valid GSTINs, CINs and reconciling figures make every screen credible in a demo.</div></li>
+      </ol>
+    </section>
+
+    <section id="works">
+      <h2>3. What already works</h2>
+      <ul class="works"><li>Approve &amp; Next with “Documents 4 of 22 · Inbox › Needs review” keeps the reviewer in flow.</li><li>The record panel collapses the side rail and keeps the list visible, so context is never lost.</li><li>Sidebar groups (Work, Books, Compliance) map to how an accountant thinks about the day.</li><li>The top bar is stable everywhere: search with ⌘K, company switcher, Sync with a live status dot, Neo, notifications, profile.</li><li>Amounts are right-aligned with tabular figures and faint paise, so columns of money scan cleanly.</li><li>Empty and edge states speak plainly (“Nothing in the books needs you this month”).</li><li>The organisation switcher shows line of business and GST registrations, so the right entity is obvious.</li><li>Dark mode is a real palette, not an inversion: surfaces lift, accents soften, status colours are re-stepped.</li><li>The dashboard now tells one story per measure and pairs it with what needs doing.</li></ul>
+    </section>
+
+    <section id="findings">
+      <h2>4. What needs rework or change</h2>
+      <p>High breaks trust, accessibility or the layout; medium weakens consistency or clarity; low is polish. IDs are used in the screen notes and the priorities.</p>
+      <div class="filters" role="group" aria-label="Filter by severity">
+        <button type="button" data-f="all" aria-pressed="true">All 20</button>
+        <button type="button" data-f="High" aria-pressed="false">High 7</button>
+        <button type="button" data-f="Medium" aria-pressed="false">Medium 9</button>
+        <button type="button" data-f="Low" aria-pressed="false">Low 4</button>
+      </div>
+      <article class="card finding" id="H1" data-sev="High"><div class="sev High"><b>H1</b><small>High</small></div><div class="body"><h4>Every module has its own page header</h4><p class="where">All modules</p><dl><dt>Evidence</dt><dd>Dashboard: title and summary sentence. Banking, Chart of accounts, Stock: a summary line then three KPI cards. Inbox, Purchases, Sales: tabs and filters with no title. GST: tabs, GSTIN and period pickers, then a summary card. Compliance: tabs and a count line. Notifications: a centred 736 px column.</dd><dt>Recommendation</dt><dd class="rec">Define one page anatomy and use it everywhere: (1) breadcrumb in the top bar, (2) a header row with an optional summary sentence and the page's one primary action, (3) tabs, (4) a toolbar row of search, filters and Columns, (5) an optional summary strip, (6) the content. Document it in the foundations page as a template.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> One page anatomy applied: trail, header row, tabs, toolbar, summary strip, content. Banking, Chart of accounts and Stock items draw their summary cards under the toolbar; the template is in docs/foundations-reference.html (#anatomy).</dd></dl></div></article>
+      <article class="card finding" id="H2" data-sev="High"><div class="sev High"><b>H2</b><small>High</small></div><div class="body"><h4>A tinted card means different things</h4><p class="where">Banking, Chart of accounts, Stock, Dashboard</p><dl><dt>Evidence</dt><dd>On the Chart of accounts and Stock the first KPI card (“Not synced to ERP”) is brand-tinted as emphasis, so it looks selected or clickable. On the dashboard the same tint means “the measure you picked”.</dd><dt>Recommendation</dt><dd class="rec">Reserve the brand tint for the selected state of a control. Show emphasis with a status pill or an icon, and make KPI cards either all clickable filters (with a selected state) or all static.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Summary cards are one white surface; a card that needs attention shows a status dot. Brand tint means selected only.</dd></dl></div></article>
+      <article class="card finding" id="H3" data-sev="High"><div class="sev High"><b>H3</b><small>High</small></div><div class="body"><h4>Counts disagree</h4><p class="where">Sidebar, Banking, Purchases, Notifications</p><dl><dt>Evidence</dt><dd>Sidebar Banking shows 72 but the page says “71 transactions across 3 accounts” (the badge also counts the Cash ledger's 1). Inbox “Needs review 22” vs Purchases “Needs Review 21” (different scopes, unlabelled). Notifications say “18 bills ready for review”.</dd><dt>Recommendation</dt><dd class="rec">One definition per number, written down. Badge and page must use the same query. Where scopes differ, say so in the label (“21 bills” vs “22 documents”).</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Banking's card, column and sidebar badge all read 72 (cash included). A book's tab says what its count holds: “Needs review 21 · incl. 3 duplicates”, which ties to the notice's 18.</dd></dl></div></article>
+      <article class="card finding" id="H4" data-sev="High"><div class="sev High"><b>H4</b><small>High</small></div><div class="body"><h4>Click targets under 24 px</h4><p class="where">Every table</p><dl><dt>Evidence</dt><dd>Sort and filter icons are 20 × 20, row checkboxes 16 × 16, row “more” buttons 18 × 32. Measured: 39 controls under 24 px on Inbox, 22 on Purchases, 29 with the record panel open.</dd><dt>Recommendation</dt><dd class="rec">Give every icon control a 24 × 24 minimum hit area (WCAG 2.2, 2.5.8) through padding, keeping the glyph at 16 px. Checkboxes keep a 16 px box inside a 24 px target.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> 24 px hit areas on sort, filter, tree and row-menu controls in every table; tests/table-headers-browser.cjs fails on any control under 24 px.</dd></dl></div></article>
+      <article class="card finding" id="H5" data-sev="High"><div class="sev High"><b>H5</b><small>High</small></div><div class="body"><h4>Phone width does not work</h4><p class="where">Global layout</p><dl><dt>Evidence</dt><dd>At 390 px the icon rail stays, the dashboard keeps its three measure tiles side by side and clips the figures (“₹100” cut), and the Inbox shows only the Document column.</dd><dt>Recommendation</dt><dd class="rec">Under 700 px: stack dashboard tiles one per row; turn the rail into a drawer or bottom bar; switch tables to card rows (document, party, amount, status). Decide whether phone is in scope; if not, set a minimum width and say so.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Under 700 px the rail is a drawer opened from the top bar, and Inbox, Purchases, Sales and Journals show card rows (number, party, amount, status). Dashboard tiles stack. Other tables scroll sideways; a line states the 1024 px design width.</dd></dl></div></article>
+      <article class="card finding" id="H6" data-sev="High"><div class="sev High"><b>H6</b><small>High</small></div><div class="body"><h4>The extraction toast covers the form</h4><p class="where">Review</p><dl><dt>Evidence</dt><dd>On opening a review, “Bill data extracted: 1 coded by prediction · 2 masters to add” sits bottom-right over the items table and the Ledger column, next to the floating Ask Neo.</dd><dt>Recommendation</dt><dd class="rec">Move toasts to the top-right under the top bar (or above the floater), auto-dismiss in 5 s, and never over form fields.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Both toast systems sit top-right under the top bar for 5 seconds; nothing floats over the form.</dd></dl></div></article>
+      <article class="card finding" id="H7" data-sev="High"><div class="sev High"><b>H7</b><small>High</small></div><div class="body"><h4>The Actions header is clipped in dark mode</h4><p class="where">Inbox, dark mode</p><dl><dt>Evidence</dt><dd>In dark mode the Approved list's last header reads “ction”: the sticky Actions column header is narrower than its label. Light mode is fine.</dd><dt>Recommendation</dt><dd class="rec">Fix the sticky header width and background in the dark theme; add a dark-mode screenshot to the table checks.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Fixed for both themes; the table check runs in light and dark and also caught “Voucher date” cut on Sales and Journals in dark.</dd></dl></div></article>
+      <article class="card finding" id="M1" data-sev="Medium"><div class="sev Medium"><b>M1</b><small>Medium</small></div><div class="body"><h4>Casing drifts</h4><p class="where">Purchases, buttons, GST</p><dl><dt>Evidence</dt><dd>Title Case in Purchases tabs (“All Bills”, “Needs Review”, “Bill Uploads”), columns (“Voucher Date”, “Last Edited By”) and buttons (“Upload Documents”, “Add Ledger”, “New Reconciliation”); sentence case in the Inbox, the sidebar and “Run checks”; capitals in GST (“MATCHED”, “ITC AT RISK”).</dd><dt>Recommendation</dt><dd class="rec">Sentence case everywhere for labels, tabs, columns and buttons. Capitals only for the overline style (band labels).</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Sentence case for tabs, columns, buttons, placeholders and form labels across the app and inside the bill and invoice forms. Capitals remain only in the overline style.</dd></dl></div></article>
+      <article class="card finding" id="M2" data-sev="Medium"><div class="sev Medium"><b>M2</b><small>Medium</small></div><div class="body"><h4>Primary actions differ in treatment and verb</h4><p class="where">Page headers</p><dl><dt>Evidence</dt><dd>Primary: “Upload Documents”, “Upload Statement”, “Add Ledger”, “Add Item”, “New Reconciliation”. Grey: “Run checks”, “Create Purchase Voucher”. Split button: “Upload Purchases”.</dd><dt>Recommendation</dt><dd class="rec">One primary per page, always in the same place, verb + object. Rules: Upload for files, Add for a master record, Create for a voucher, Run for a job. Secondary actions go outline or into the overflow.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Upload for files, Add for a master, Create for a voucher, Run for a job; one primary per page.</dd></dl></div></article>
+      <article class="card finding" id="M3" data-sev="Medium"><div class="sev Medium"><b>M3</b><small>Medium</small></div><div class="body"><h4>Number formats are not one system</h4><p class="where">Review, Compliance, Dashboard</p><dl><dt>Evidence</dt><dd>Review items show Rate as “4000000” (no grouping, no ₹) beside “₹4,20,000.00”. The Compliance headline shows paise (“₹15,36,046.67 affected”). The dashboard uses compact “₹100 Cr”.</dd><dt>Recommendation</dt><dd class="rec">Three rules: tables and forms use full Indian grouping with faint paise; inputs group as you type; headlines and summaries use compact (₹15.4 L, ₹100 Cr). Never an ungrouped amount.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Rate and journal amounts group as you type; the Compliance headline is compact and its cards show full figures with faint paise.</dd></dl></div></article>
+      <article class="card finding" id="M4" data-sev="Medium"><div class="sev Medium"><b>M4</b><small>Medium</small></div><div class="body"><h4>The identifier is truncated while low-value columns stay wide</h4><p class="where">Purchases, Inbox</p><dl><dt>Evidence</dt><dd>Purchases truncates Voucher No. (“PUR/ML/AF/2627/08…”) while “Last Edited By” keeps its full width; Inbox truncates long party names.</dd><dt>Recommendation</dt><dd class="rec">Set column priorities: the document number never truncates; party truncates last; low-value columns give up width first.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Voucher no. and party show in full on Inbox, Purchases, Sales and Journals at 1440; low-value columns give up width first.</dd></dl></div></article>
+      <article class="card finding" id="M5" data-sev="Medium"><div class="sev Medium"><b>M5</b><small>Medium</small></div><div class="body"><h4>Status on every row becomes noise</h4><p class="where">Purchases, Inbox</p><dl><dt>Evidence</dt><dd>Every Purchases row shows an amber “Not synced” pill; every Inbox voucher type shows an AI sparkle.</dd><dt>Recommendation</dt><dd class="rec">Show status only when it asks for action, or group it (“17 not synced · Sync all” in the toolbar). Show the AI mark only where AI changed or predicted the value.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> “Not synced” is a neutral dot; only “Sync failed” is tinted. The Inbox AI mark rests in view only where the AI chose a book other than Purchases.</dd></dl></div></article>
+      <article class="card finding" id="M6" data-sev="Medium"><div class="sev Medium"><b>M6</b><small>Medium</small></div><div class="body"><h4>Columns that say nothing</h4><p class="where">Inbox, Purchases</p><dl><dt>Evidence</dt><dd>Inbox “GST Registration” reads “Karnataka HQ” on every row; Purchases “Last Edited By” is one person throughout.</dd><dt>Recommendation</dt><dd class="rec">Hide a column by default when every row has the same value (keep it in Columns), or replace it with something that varies (due date, age).</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> “Last edited by” and the Inbox's sender column are off by default; GST registration hides while every document carries one registration.</dd></dl></div></article>
+      <article class="card finding" id="M7" data-sev="Medium"><div class="sev Medium"><b>M7</b><small>Medium</small></div><div class="body"><h4>The review header competes with its own primary</h4><p class="where">Review header</p><dl><dt>Evidence</dt><dd>“Your company is the buyer on this vendor invoice.” is brand blue with an AI mark in the header, and “Delete” in red text sits beside Approve &amp; Next.</dd><dt>Recommendation</dt><dd class="rec">Move the AI note into the form (beside the vendor) and Delete into an overflow menu, so Approve &amp; Next is the only strong element on the bar.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> The AI's routing reason sits on the Vendor / Customer heading's line in the form; Delete is in a More actions menu. Approve &amp; Next is the only strong element on the bar.</dd></dl></div></article>
+      <article class="card finding" id="M8" data-sev="Medium"><div class="sev Medium"><b>M8</b><small>Medium</small></div><div class="body"><h4>Two dots per row</h4><p class="where">Notifications</p><dl><dt>Evidence</dt><dd>Each notification has a coloured dot on its category icon and a blue unread dot after its title. The list is a centred column unlike every other page.</dd><dt>Recommendation</dt><dd class="rec">One unread marker. Use the page anatomy from H1 with a full-width list, or keep the narrow column as a deliberate reading layout and say so in the foundations.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> One unread dot per row; only critical notices wear a corner dot. The list is a reading column that starts on the page gutter.</dd></dl></div></article>
+      <article class="card finding" id="M9" data-sev="Medium"><div class="sev Medium"><b>M9</b><small>Medium</small></div><div class="body"><h4>The status bar uses six hues</h4><p class="where">GST reconciliation</p><dl><dt>Evidence</dt><dd>The matched bar mixes status colours (green, orange, red) with chart colours (blue for AI match, teal for manual) and grey.</dd><dt>Recommendation</dt><dd class="rec">Group into three: matched (one hue, three steps), needs attention (warning), missing (danger), with counts in the legend. Keep the detailed six in the table below.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Three groups (Matched · Needs a look · Missing), each in steps of one hue, with counts in the legend.</dd></dl></div></article>
+      <article class="card finding" id="L1" data-sev="Low"><div class="sev Low"><b>L1</b><small>Low</small></div><div class="body"><h4>Read mode spreads thin</h4><p class="where">Record panel, read mode</p><dl><dt>Evidence</dt><dd>Two columns of label/value pairs with wide gaps; values look like body text, not data.</dd><dt>Recommendation</dt><dd class="rec">Tighter label/value rows (label left, value right) or a definition grid with the label in caption style; amounts in tabular figures.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Read mode has tighter rows with values in medium ink; edit mode is unchanged.</dd></dl></div></article>
+      <article class="card finding" id="L2" data-sev="Low"><div class="sev Low"><b>L2</b><small>Low</small></div><div class="body"><h4>“Sr No.” column</h4><p class="where">Banking</p><dl><dt>Evidence</dt><dd>A running serial number takes a column on a five-row table.</dd><dt>Recommendation</dt><dd class="rec">Drop it; the row order already shows position.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Sr no. is off by default.</dd></dl></div></article>
+      <article class="card finding" id="L3" data-sev="Low"><div class="sev Low"><b>L3</b><small>Low</small></div><div class="body"><h4>Two empty-value marks</h4><p class="where">Tables</p><dl><dt>Evidence</dt><dd>Some tables use “-” and others “—” for no value.</dd><dt>Recommendation</dt><dd class="rec">One mark (an en dash in faint ink), defined in the foundations.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> One mark: an en dash in faint ink.</dd></dl></div></article>
+      <article class="card finding" id="L4" data-sev="Low"><div class="sev Low"><b>L4</b><small>Low</small></div><div class="body"><h4>Unlabelled icon buttons</h4><p class="where">Inbox toolbar</p><dl><dt>Evidence</dt><dd>The keyboard-shortcut icon and the overflow “⋮” at the right of the toolbar have no visible label.</dd><dt>Recommendation</dt><dd class="rec">Tooltips on hover and focus, and an aria-label; consider moving shortcuts into the ⌘K menu.</dd><dt>Status · 10 November 2026</dt><dd><span class="pill Pass">Fixed</span> Tooltips on hover and keyboard focus; “Keyboard shortcuts” is also in the ⌘K menu.</dd></dl></div></article>
+    </section>
+
+    <section id="screens">
+      <h2>5. Screen by screen</h2>
+      <p>Screenshots at 1440 × 900 (phone views at 390 × 844), 10 Nov 2026. Select one to see it full size.</p>
+      <div class="shots">
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/01-dashboard.jpg" data-name="Dashboard" aria-label="Enlarge Dashboard"><img src="img/01-dashboard.jpg" alt="Dashboard screenshot" loading="lazy"></button><div><b>Dashboard</b><p>Now tells one story per measure: three measures, the picked measure's six months beside its drivers, then what needs you. Retain the structure. Open items: the 11.8% gross margin was a hardware-heavy figure for a software company (now 61.8%: cost moved from goods to payroll, profit unchanged); tiles must stack on phones (<a class="ref" href="#H5">H5</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/02-inbox.jpg" data-name="Inbox" aria-label="Enlarge Inbox"><img src="img/02-inbox.jpg" alt="Inbox screenshot" loading="lazy"></button><div><b>Inbox</b><p>The strongest list in the product: tabs with counts, a filter row, faint paise, AI marks. Fix the uniform GST Registration column (<a class="ref" href="#M6">M6</a>), the AI mark on every row (<a class="ref" href="#M5">M5</a>) and the 20 px header icons (<a class="ref" href="#H4">H4</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/03-review.jpg" data-name="Full-screen review" aria-label="Enlarge Full-screen review"><img src="img/03-review.jpg" alt="Full-screen review screenshot" loading="lazy"></button><div><b>Full-screen review</b><p>The heart of the product and the thing to protect: document left with highlights, form right, compliance banner above. Fix the toast over the form (<a class="ref" href="#H6">H6</a>), the ungrouped Rate (<a class="ref" href="#M3">M3</a>) and the header's competing elements (<a class="ref" href="#M7">M7</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/04-record-panel.jpg" data-name="Record panel" aria-label="Enlarge Record panel"><img src="img/04-record-panel.jpg" alt="Record panel screenshot" loading="lazy"></button><div><b>Record panel</b><p>The list stays visible and the rail collapses, which is right. Read mode spreads thin (<a class="ref" href="#L1">L1</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/05-neo.jpg" data-name="Neo" aria-label="Enlarge Neo"><img src="img/05-neo.jpg" alt="Neo screenshot" loading="lazy"></button><div><b>Neo</b><p>Calm, focused, evidence-led. The Today brief is the model for how AI should speak in this product.</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/06-banking.jpg" data-name="Banking" aria-label="Enlarge Banking"><img src="img/06-banking.jpg" alt="Banking screenshot" loading="lazy"></button><div><b>Banking</b><p>Clear account list with unreconciled counts. The count disagrees with the sidebar badge (<a class="ref" href="#H3">H3</a>); the tinted first card (<a class="ref" href="#H2">H2</a>); the Sr No. column (<a class="ref" href="#L2">L2</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/07-purchases.jpg" data-name="Purchases" aria-label="Enlarge Purchases"><img src="img/07-purchases.jpg" alt="Purchases screenshot" loading="lazy"></button><div><b>Purchases</b><p>The Title Case outlier (<a class="ref" href="#M1">M1</a>), the truncated voucher number (<a class="ref" href="#M4">M4</a>), and a “Not synced” pill on every row (<a class="ref" href="#M5">M5</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/10-coa.jpg" data-name="Chart of accounts" aria-label="Enlarge Chart of accounts"><img src="img/10-coa.jpg" alt="Chart of accounts screenshot" loading="lazy"></button><div><b>Chart of accounts</b><p>Good grouped tree with nature and counts. The tinted “Not synced” card reads as selected (<a class="ref" href="#H2">H2</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/11-stock.jpg" data-name="Stock items" aria-label="Enlarge Stock items"><img src="img/11-stock.jpg" alt="Stock items screenshot" loading="lazy"></button><div><b>Stock items</b><p>Readable, with opening value and quantity stacked in one cell. Same KPI-card question as <a class="ref" href="#H2">H2</a>.</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/12-gst.jpg" data-name="GST reconciliation" aria-label="Enlarge GST reconciliation"><img src="img/12-gst.jpg" alt="GST reconciliation screenshot" loading="lazy"></button><div><b>GST reconciliation</b><p>The best summary screen: ratio, ITC at risk, a 2B-versus-books table. Simplify the six-hue bar (<a class="ref" href="#M9">M9</a>) and the capitals (<a class="ref" href="#M1">M1</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/13-checks.jpg" data-name="Compliance checks" aria-label="Enlarge Compliance checks"><img src="img/13-checks.jpg" alt="Compliance checks screenshot" loading="lazy"></button><div><b>Compliance checks</b><p>Exemplary content: problem, party, arithmetic, impact, remedy. Keep. The headline shows paise (<a class="ref" href="#M3">M3</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/15-org-switcher.jpg" data-name="Organisation switcher" aria-label="Enlarge Organisation switcher"><img src="img/15-org-switcher.jpg" alt="Organisation switcher screenshot" loading="lazy"></button><div><b>Organisation switcher</b><p>One list, current first, industry and GST registrations as meta. Keep.</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/16-notifications.jpg" data-name="Notifications" aria-label="Enlarge Notifications"><img src="img/16-notifications.jpg" alt="Notifications screenshot" loading="lazy"></button><div><b>Notifications</b><p>Clear titles with plain explanations. Two dots per row and a layout unlike the rest (<a class="ref" href="#M8">M8</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/17-inbox-dark.jpg" data-name="Inbox in dark mode" aria-label="Enlarge Inbox in dark mode"><img src="img/17-inbox-dark.jpg" alt="Inbox in dark mode screenshot" loading="lazy"></button><div><b>Inbox in dark mode</b><p>A real dark palette. The clipped “Action” header is the one defect (<a class="ref" href="#H7">H7</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/18-dashboard-390.jpg" data-name="Dashboard at 390 px" aria-label="Enlarge Dashboard at 390 px"><img src="img/18-dashboard-390.jpg" alt="Dashboard at 390 px screenshot" loading="lazy"></button><div><b>Dashboard at 390 px</b><p>Measure tiles stay three across and clip; the rail stays (<a class="ref" href="#H5">H5</a>).</p></div></figure>
+        <figure class="card shot" style="margin:0"><button type="button" data-img="img/19-inbox-390.jpg" data-name="Inbox at 390 px" aria-label="Enlarge Inbox at 390 px"><img src="img/19-inbox-390.jpg" alt="Inbox at 390 px screenshot" loading="lazy"></button><div><b>Inbox at 390 px</b><p>Only the Document column fits; the rail stays (<a class="ref" href="#H5">H5</a>).</p></div></figure>
+      </div>
+    </section>
+
+    <section id="a11y">
+      <h2>6. Accessibility, measured</h2>
+      <div class="card tablewrap"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+        <tr><td>Text contrast</td><td><span class="pill Pass">Pass</span></td><td>Every visible text node was checked against its real background on all 16 screens: no failures of WCAG AA (4.5:1 body, 3:1 large).</td></tr>
+        <tr><td>Target size</td><td><span class="pill Fail">Fail</span></td><td>Sort and filter icons 20 × 20, checkboxes 16 × 16, row menus 18 × 32. 22–41 controls under 24 px per table screen (<a class="ref" href="#H4">H4</a>).</td></tr>
+        <tr><td>Type size</td><td><span class="pill Pass">Pass</span></td><td>Smallest text is 12 px (captions, table meta); body and controls are 14 px; no text under 12 px found.</td></tr>
+        <tr><td>Type system</td><td><span class="pill Pass">Pass</span></td><td>One family (IBM Plex Sans) plus Plex Mono for identifiers; three weights (400, 500, 600); at most six sizes on a screen.</td></tr>
+        <tr><td>Colour as the only signal</td><td><span class="pill Pass">Pass</span></td><td>Status pills carry words; charts print signs and direct labels (10 Nov dataviz pass).</td></tr>
+        <tr><td>Overlaps</td><td><span class="pill Pass">Pass</span></td><td>No layer paints over an open panel or dialog after the 10 Nov fix; the Ask Neo pill has clearance at the end of the review.</td></tr>
+        <tr><td>Reflow</td><td><span class="pill Fail">Fail</span></td><td>At 390 px content does not reflow into a phone layout (<a class="ref" href="#H5">H5</a>).</td></tr>
+        <tr><td>Skip link</td><td><span class="pill Note">Note</span></td><td>A “Skip to content” link exists (good); its focus target is 24 × 16 when shown.</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="consistency">
+      <h2>7. Consistency audit</h2>
+      <div class="card tablewrap"><table><thead><tr><th>Element</th><th>Today</th><th>Rule to adopt</th></tr></thead><tbody>
+        <tr><td><b style="color:var(--ink);font-weight:600">Page header</b></td><td>Six different patterns across modules</td><td>One page anatomy (<a class="ref" href="#H1">H1</a>)</td></tr>
+        <tr><td><b style="color:var(--ink);font-weight:600">Tinted card</b></td><td>Means “selected” on the dashboard, “important” elsewhere</td><td>Tint = selected only (<a class="ref" href="#H2">H2</a>)</td></tr>
+        <tr><td><b style="color:var(--ink);font-weight:600">Casing</b></td><td>Title Case in Purchases and buttons, sentence case elsewhere, capitals in GST</td><td>Sentence case; capitals only for overlines (<a class="ref" href="#M1">M1</a>)</td></tr>
+        <tr><td><b style="color:var(--ink);font-weight:600">Primary button</b></td><td>Upload / Add / New / Create / Run, primary or grey</td><td>One primary, verb + object rules (<a class="ref" href="#M2">M2</a>)</td></tr>
+        <tr><td><b style="color:var(--ink);font-weight:600">Amounts</b></td><td>Grouped with paise, ungrouped, compact</td><td>Three format rules (<a class="ref" href="#M3">M3</a>)</td></tr>
+        <tr><td><b style="color:var(--ink);font-weight:600">Empty value</b></td><td>“-” and “—”</td><td>One faint en dash (<a class="ref" href="#L3">L3</a>)</td></tr>
+        <tr><td><b style="color:var(--ink);font-weight:600">Counts</b></td><td>Badge and page computed differently</td><td>One definition per count (<a class="ref" href="#H3">H3</a>)</td></tr>
+      </tbody></table></div>
+    </section>
+
+    <section id="roadmap">
+      <h2>8. Priorities</h2>
+      <div class="phases">
+        <div class="card phase"><h3>Now (1–2 days)</h3><ul><li><a class="ref" href="#H3">H3</a> make every badge and page count use one definition</li><li><a class="ref" href="#H6">H6</a> move toasts off the form</li><li><a class="ref" href="#H7">H7</a> fix the dark-mode Actions header</li><li><a class="ref" href="#H4">H4</a> 24 px hit areas on table icons, checkboxes and row menus</li><li><a class="ref" href="#M3">M3</a> group the Rate column and adopt the three number-format rules</li></ul></div>
+        <div class="card phase"><h3>Next (1–2 weeks)</h3><ul><li><a class="ref" href="#H1">H1</a> one page anatomy, applied module by module, documented as a template</li><li><a class="ref" href="#H2">H2</a> tint means selected; KPI cards either all filters or all static</li><li><a class="ref" href="#M1">M1</a> sentence case sweep</li><li><a class="ref" href="#M2">M2</a> one primary per page with verb rules</li><li><a class="ref" href="#M4">M4</a>, <a class="ref" href="#M5">M5</a>, <a class="ref" href="#M6">M6</a> column priorities, status only when actionable, hide uniform columns</li><li><a class="ref" href="#M7">M7</a> calmer review header</li></ul></div>
+        <div class="card phase"><h3>Later</h3><ul><li><a class="ref" href="#H5">H5</a> phone and small-tablet layouts (or a declared minimum width)</li><li><a class="ref" href="#M8">M8</a> notifications in the shared anatomy</li><li><a class="ref" href="#M9">M9</a> three-group GST status bar</li><li><a class="ref" href="#L1">L1</a>–<a class="ref" href="#L4">L4</a> polish</li></ul></div>
+      </div>
+    </section>
+
+    <section id="method">
+      <h2>9. Method</h2>
+      <ul class="works"><li>Walked 16 screens and states with Playwright: Dashboard, Inbox, the full-screen review, the record panel, Neo, Banking, Purchases, Sales, Journals, Chart of accounts, Stock items, GST reconciliation, Compliance checks, the organisation switcher, Notifications, plus dark mode and phone width.</li><li>Measured each screen in the browser: font sizes, weights and families in use; WCAG text contrast of every text node against its real background; every control under 24 × 24 px; horizontal overflow.</li><li>Hit-tested every open panel, sheet and dialog for layers painting over it (see the overlap fix of 10 Nov).</li><li>Read the foundations (styles/system.css, palette.css, foundations.css, docs/foundations-reference.html) and checked screens against them.</li><li>Framework: the design-critique skill (first impression, usability, hierarchy, consistency, accessibility), the ui-designer system and character checks, and the dataviz form rules for charts.</li></ul>
+    </section>
+  </main>
+</div>
+<dialog id="zoom"><img alt=""><form method="dialog"><span></span><button>Close</button></form></dialog>
+<script>
+(() => {
+  const root = document.documentElement;
+  const setTheme = (t) => { if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+    document.querySelectorAll(".theme button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.t === t)));
+    try { localStorage.setItem("aia-audit-theme", t); } catch (e) {} };
+  let saved = "auto"; try { saved = localStorage.getItem("aia-audit-theme") || "auto"; } catch (e) {}
+  setTheme(saved);
+  document.querySelectorAll(".theme button").forEach((b) => b.addEventListener("click", () => setTheme(b.dataset.t)));
+  document.querySelectorAll(".filters button").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll(".filters button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    document.querySelectorAll(".finding").forEach((f) => { f.hidden = b.dataset.f !== "all" && f.dataset.sev !== b.dataset.f; });
+  }));
+  const dlg = document.getElementById("zoom");
+  document.querySelectorAll(".shot button").forEach((b) => b.addEventListener("click", () => {
+    dlg.querySelector("img").src = b.dataset.img; dlg.querySelector("img").alt = b.dataset.name + " screenshot"; dlg.querySelector("span").textContent = b.dataset.name; dlg.showModal(); }));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  const links = [...document.querySelectorAll("nav.toc a")];
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-20% 0px -70% 0px" });
+  document.querySelectorAll("main section").forEach((s) => io.observe(s));
+})();
+</script>
+</body>
+</html>
