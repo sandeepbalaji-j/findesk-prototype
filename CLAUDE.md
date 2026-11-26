@@ -1,3 +1,5 @@
+> **Git (26 Nov 2026):** public repo https://github.com/sandeepbalaji-j/findesk-prototype (branch `main`). `.gitignore` keeps internal docs out: `AGENTS.prod.md`, `PRD-V2-IMPLEMENTATION.md`, `_reference/`, `shots/`. Keep it that way; never commit production-repo details here.
+
 > **Brand: FinDesk + Dex (11 Nov 2026).** In this copy the product is **FinDesk** (was AI Accountant) and the assistant is **Dex** (was Neo) in every user-visible string. Code identifiers, file paths, routes (`?module=NEO`), storage keys and the `aia-*` postMessage contract still say neo/aia on purpose. Sections below written before the rebrand still say Neo; read them as Dex. See "FinDesk brand" at the end.
 
 > **This copy: FinOps (11 Nov 2026).** Duplicated from `~/Desktop/AI Accountant/inbox` into `~/Desktop/FinOps/inbox` and independent of it (own `node_modules`, no shared git, `.next` not copied). Dev runs on **:3017** (`npm run dev`) so it can run beside the original on :3007. Everything below describes the state at the time of copying.
